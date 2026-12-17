@@ -905,6 +905,16 @@ async function sendOrderSmsNotification(order) {
 
 if (require.main === module) {
   const app = createServer();
+  app.server.on('error', (err) => {
+    if (err && err.code === 'EADDRINUSE') {
+      console.error(`\n[Startup Error] Port ${PORT} is already in use.`);
+      console.error(`Another instance of the server is already running at http://localhost:${PORT}`);
+      console.error(`Close the other terminal/process or set a different PORT in .env, then try again.\n`);
+      app.close();
+      process.exit(1);
+    }
+    throw err;
+  });
   app.server.listen(PORT, () => {
     console.log(`=======================================================`);
     console.log(`  South Indian Menu - Online Ordering & Management`);
