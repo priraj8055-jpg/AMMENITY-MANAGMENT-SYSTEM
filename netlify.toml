@@ -1,0 +1,14 @@
+"$schema" = "https://open-api.netlify.com/netlify.schema.json"
+
+[build]
+  publish = "public"
+  command = "npm install --omit=dev"
+
+[build.environment]
+  NODE_VERSION = "24"
+
+[server]
+  size = "small"
+
+[server.scale]
+  max = 1
