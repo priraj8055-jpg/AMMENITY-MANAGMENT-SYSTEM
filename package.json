@@ -1,0 +1,28 @@
+{
+  "name": "food-center-ordering",
+  "version": "1.0.0",
+  "description": "Complete online ordering and counter dashboard system for food centers",
+  "main": "server.js",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test test/app.test.js",
+    "tunnel": ".\\cloudflared.exe tunnel --url http://localhost:3000",
+    "localtunnel": "npx localtunnel --port 3000"
+  },
+  "keywords": [
+    "food-center",
+    "online-ordering",
+    "counter-dashboard",
+    "real-time",
+    "inventory-management"
+  ],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "localtunnel": "^2.0.2",
+    "qrcode": "^1.5.4"
+  }
+}

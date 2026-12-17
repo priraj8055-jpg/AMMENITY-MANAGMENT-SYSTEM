@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Amenity Menu | Kinathukadavu, Coimbatore</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🥘</text></svg>">
+</head>
+<body>
+
+  <!-- Top Navigation Bar -->
+  <header class="navbar">
+    <div class="nav-container">
+      <div class="brand" onclick="window.customerApp.switchView('menu')">
+        <div class="brand-icon">🥘</div>
+        <div class="brand-info">
+          <h1>Amenity Menu</h1>
+          <span>Kinathukadavu, Coimbatore</span>
+        </div>
+      </div>
+
+      <nav class="nav-actions">
+        <button class="nav-tab-btn active" id="tabMenu">
+          <span>🍽️</span> Browse Menu
+        </button>
+        <button class="nav-tab-btn" id="btnOrderHistory" title="View your past orders on this device">
+          <span>📜</span> Order History
+          <span class="order-history-badge" id="orderHistoryBadge" style="display: none;">0</span>
+        </button>
+        <button class="nav-tab-btn" id="tabStaff" style="border: 1px solid var(--border);">
+          <span>👨‍🍳</span> Counter Staff
+        </button>
+        <button class="nav-tab-btn" id="btnHeaderSignOut" style="display: none; background: #fee2e2; color: #dc2626; border-color: #fca5a5;">
+          <span>🚪</span> Sign Out
+        </button>
+        <button class="cart-btn" id="cartBtn" aria-label="View shopping cart">
+          <span>🛒 Cart</span>
+          <span class="cart-count-badge" id="cartCountBadge" style="display: none;">0</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ======================================================== -->
+  <!-- VIEW 1: CUSTOMER MENU & ORDERING                         -->
+  <!-- ======================================================== -->
+  <main id="menuView">
+    <!-- Hero Banner with Food Center Info -->
+    <section class="hero-banner">
+      <div class="hero-content">
+        <div class="hero-header">
+          <div>
+            <h2 class="hero-title" id="heroTitle">Amenity Center</h2>
+            <p class="hero-tagline" id="heroTagline">Sri Eshwar College, Coimbatore • Authentic Fresh Tiffin & Refreshments</p>
+          </div>
+          <div style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
+            <div class="live-clock-badge" id="browseClockBadge" title="Current live time">
+              <span class="live-clock-dot"></span>
+              <span>🕒</span>
+              <span id="browseLiveClock">--:--:--</span>
+            </div>
+            <button class="nav-tab-btn" id="btnHeroOrderHistory" style="background: white; border: 1px solid var(--border); box-shadow: var(--shadow-sm);" title="Open your saved orders">
+              📜 Order History
+            </button>
+            <button class="nav-tab-btn" id="btnShowQrCode" style="background: white; border: 1px solid var(--border); box-shadow: var(--shadow-sm);">
+              📱 Scan & Order QR
+            </button>
+            <span class="status-badge-open" id="kitchenStatusBadge">Kitchen Active • 8:00 AM – 9:00 PM</span>
+          </div>
+        </div>
+
+        <div class="info-cards-grid">
+          <div class="info-card live-clock-card" id="browseClockBox" title="Current local time updated live">
+            <div class="info-card-label">
+              <span>🕒 Current Time</span>
+              <span class="live-clock-dot" title="Live Clock Active"></span>
+            </div>
+            <div class="info-card-value live-clock-val" id="browseClockTime">--:--:--</div>
+          </div>
+          <div class="info-card">
+            <div class="info-card-label">🕒 Operating Hours</div>
+            <div class="info-card-value" id="infoOpeningHours">8:00 AM – 9:00 PM (Daily)</div>
+          </div>
+          <div class="info-card">
+            <div class="info-card-label">📞 Mobile Number</div>
+            <div class="info-card-value" id="infoPhone">+91 9003884444</div>
+          </div>
+          <div class="info-card">
+            <div class="info-card-label">📍 Location</div>
+            <div class="info-card-value" id="infoAddress">Sri Eshwar College, Coimbatore</div>
+          </div>
+          <div class="info-card">
+            <div class="info-card-label">🍲 Kitchen Status</div>
+            <div class="info-card-value" id="infoKitchenStatus">Kitchen Active</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Menu Area -->
+    <div class="main-container">
+      <div class="filter-section">
+        <!-- 4 Meal-Time Sections: Breakfast, Afternoon, Snacks, Dinner -->
+        <div style="margin-bottom: 0.75rem;">
+          <h3 style="font-size: 1.05rem; font-weight: 800; color: var(--text-main); margin-bottom: 0.5rem;">
+            Select Meal-Time Section:
+          </h3>
+          <div class="meal-slot-nav" id="mealSlotNav">
+            <button class="meal-slot-btn active" data-slot="all">
+              <span>🍽️</span> All Dishes
+            </button>
+            <button class="meal-slot-btn" data-slot="breakfast">
+              <span>🌅</span> Breakfast
+            </button>
+            <button class="meal-slot-btn" data-slot="afternoon">
+              <span>☀️</span> Afternoon
+            </button>
+            <button class="meal-slot-btn" data-slot="snacks">
+              <span>☕</span> Snacks
+            </button>
+            <button class="meal-slot-btn" data-slot="dinner">
+              <span>🌙</span> Dinner
+            </button>
+          </div>
+        </div>
+
+        <!-- Search & Dietary Filters -->
+        <div class="search-filter-row">
+          <div class="search-input-wrapper">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="searchInput" class="search-input" placeholder="Search dishes (e.g. Plain Idli, Filter Coffee, Chicken Biriyani)...">
+          </div>
+
+          <div class="dietary-pills" id="dietaryPills">
+            <button class="dietary-pill active" data-diet="all">All Items</button>
+            <button class="dietary-pill" data-diet="veg">🌱 Vegetarian</button>
+            <button class="dietary-pill" data-diet="nonveg">🍗 Non-Veg</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Menu Grid -->
+      <div class="menu-grid" id="menuGrid">
+        <div style="grid-column: 1 / -1; text-align: center; padding: 3rem 1rem; color: #64748b;">
+          Loading South Indian tiffin & delicious meals...
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ======================================================== -->
+  <!-- MODAL: ORDER RECEIPT & LIVE TRACKING MODAL               -->
+  <!-- ======================================================== -->
+  <div class="modal-backdrop" id="receiptModal">
+    <div class="modal-card" style="max-width: 620px; max-height: 90vh; display: flex; flex-direction: column;">
+      <div class="modal-header">
+        <h3 style="font-weight: 800; font-size: 1.15rem; display: flex; align-items: center; gap: 0.5rem;">
+          <span>🧾</span> Order Receipt & Live Status
+        </h3>
+        <button class="close-btn" id="closeReceiptModalBtn" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body" id="receiptModalBody" style="overflow-y: auto; flex: 1; padding: 1.25rem;">
+        <!-- Populated dynamically with full receipt -->
+      </div>
+      <div class="modal-footer" style="justify-content: space-between;">
+        <button type="button" class="nav-tab-btn" onclick="window.print()" style="border: 1px solid var(--border);">
+          🖨️ Print Receipt
+        </button>
+        <button type="button" class="place-order-btn" id="btnCloseReceiptBtn" style="width: auto; padding: 0.5rem 1.25rem;">
+          Done
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- VIEW 3: COUNTER DASHBOARD (STAFF & ADMIN PORTAL)          -->
+  <!-- ======================================================== -->
+  <main id="staffView" style="display: none;">
+    <!-- Staff App Header -->
+    <div class="staff-app-header">
+      <div class="staff-identity">
+        <span style="font-size: 1.3rem;">👨‍🍳</span>
+        <div>
+          <div style="font-weight: 800; font-size: 0.95rem;">Food Centre Staff Terminal</div>
+          <div style="font-size: 0.75rem; color: #94a3b8;">
+            Logged in as: <strong id="staffUserDisplayName">Alice</strong> 
+            <span class="staff-badge" id="staffRoleBadge">Staff</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="staff-controls">
+        <button class="sound-toggle-btn active" id="staffSoundBtn" title="Toggle audio chime on new orders">
+          🔔 Sound: ON
+        </button>
+        <button class="sound-toggle-btn" id="staffQrBtn" title="View & Download Common QR Code">
+          📱 Common QR
+        </button>
+        <button class="sound-toggle-btn" onclick="window.customerApp.switchView('menu')" title="View customer side">
+          🌐 Customer View
+        </button>
+        <button class="sound-toggle-btn" id="staffLogoutBtn" style="background: #991b1b; border-color: #b91c1c;">
+          Sign Out
+        </button>
+      </div>
+    </div>
+
+    <!-- Staff Navigation Subtabs (6 Sections) -->
+    <div class="staff-subtabs-row">
+      <button class="staff-subtab-btn active" id="subtabOrders">
+        📋 Incoming Orders <span class="staff-badge-counter" id="subtabOrdersCount" style="display: none;">0</span>
+      </button>
+      <button class="staff-subtab-btn" id="subtabAddDish">
+        ➕ Add New Dishes
+      </button>
+      <button class="staff-subtab-btn" id="subtabPriceSettings">
+        💰 Menu Price Settings
+      </button>
+      <button class="staff-subtab-btn" id="subtabStockAvailability">
+        📦 Update Stock
+      </button>
+      <button class="staff-subtab-btn" id="subtabOutOfStock">
+        🚫 Out of Stock
+      </button>
+      <button class="staff-subtab-btn" id="subtabProfitLoss">
+        📊 Daily & Monthly Profit
+      </button>
+      <button class="staff-subtab-btn" id="subtabLogs">
+        📜 Audit Logs
+      </button>
+    </div>
+
+    <div class="main-container" id="staffDashboardContent" style="padding-top: 1rem;">
+
+      <!-- ============================================== -->
+      <!-- SECTION 1: INCOMING ORDERS                     -->
+      <!-- ============================================== -->
+      <section id="panelOrders">
+        <div class="orders-filter-row">
+          <div class="dietary-pills" id="staffOrderStatusFilters">
+            <button class="dietary-pill active" data-status="ALL">All Orders</button>
+            <button class="dietary-pill" data-status="NEW">New</button>
+            <button class="dietary-pill" data-status="ACCEPTED">Accepted</button>
+            <button class="dietary-pill" data-status="COMPLETED">Completed</button>
+            <button class="dietary-pill" data-status="CANCELLED">Cancelled</button>
+          </div>
+
+          <div class="search-input-wrapper" style="max-width: 280px;">
+            <input type="text" id="staffOrderSearch" class="search-input" placeholder="Search order # or phone...">
+          </div>
+        </div>
+
+        <div class="order-cards-grid" id="staffOrdersGrid">
+          <!-- Populated by JS -->
+        </div>
+      </section>
+
+      <!-- ============================================== -->
+      <!-- SECTION 2: ADD NEW DISHES                      -->
+      <!-- ============================================== -->
+      <section id="panelAddDish" style="display: none;">
+        <div class="add-dish-card">
+          <div style="margin-bottom: 1.25rem; border-bottom: 1px solid var(--border); padding-bottom: 0.75rem;">
+            <h3 style="font-size: 1.2rem; font-weight: 800; color: var(--text-main); display: flex; align-items: center; gap: 0.5rem;">
+              <span>🍲</span> Add New Dish to Menu
+            </h3>
+            <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 0.25rem;">
+              Create a new food item. It will immediately appear in the customer menu, price settings, and stock availability sections.
+            </p>
+          </div>
+
+          <form id="addNewDishForm">
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label class="form-label" for="newDishName">Dish Name <span>*</span></label>
+                <input type="text" id="newDishName" class="form-input" placeholder="e.g. Ghee Podi Roast" required>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="newDishSlots">Select Suitable Food Slot(s) <span>*</span></label>
+                <div style="display: flex; gap: 0.75rem; flex-wrap: wrap; margin-top: 0.35rem;">
+                  <label style="display: flex; align-items: center; gap: 0.35rem; font-size: 0.88rem; cursor: pointer;">
+                    <input type="checkbox" name="dishSlots" value="breakfast"> Breakfast
+                  </label>
+                  <label style="display: flex; align-items: center; gap: 0.35rem; font-size: 0.88rem; cursor: pointer;">
+                    <input type="checkbox" name="dishSlots" value="afternoon"> Afternoon (Lunch)
+                  </label>
+                  <label style="display: flex; align-items: center; gap: 0.35rem; font-size: 0.88rem; cursor: pointer;">
+                    <input type="checkbox" name="dishSlots" value="snacks"> Evening Snacks
+                  </label>
+                  <label style="display: flex; align-items: center; gap: 0.35rem; font-size: 0.88rem; cursor: pointer;">
+                    <input type="checkbox" name="dishSlots" value="dinner"> Dinner
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-group" style="margin-top: 1rem;">
+              <label class="form-label" for="newDishDesc">Dish Description</label>
+              <textarea id="newDishDesc" class="form-textarea" rows="2" placeholder="Short, mouth-watering description of ingredients and preparation..."></textarea>
+            </div>
+
+            <div class="form-grid-3" style="margin-top: 1rem;">
+              <div class="form-group">
+                <label class="form-label" for="newDishExpenditure">Expenditure (Cost) (₹)</label>
+                <input type="number" id="newDishExpenditure" class="form-input" placeholder="e.g. 30" min="0" step="1">
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="newDishProfit">Profit Margin (₹)</label>
+                <input type="number" id="newDishProfit" class="form-input" placeholder="e.g. 20" min="0" step="1">
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="newDishPrice">Total Selling Price (₹) <span>*</span></label>
+                <input type="number" id="newDishPrice" class="form-input" placeholder="e.g. 50" min="0" step="1" required style="font-weight: 700;">
+                <span style="font-size: 0.75rem; color: var(--text-muted);">Auto-calculated as Expenditure + Profit</span>
+              </div>
+            </div>
+
+            <div class="form-grid-2" style="margin-top: 1rem;">
+              <div class="form-group">
+                <label class="form-label" for="newDishStock">Initial Stock Quantity <span>*</span></label>
+                <input type="number" id="newDishStock" class="form-input" placeholder="e.g. 25" min="0" value="20" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Dish Image</label>
+                <div class="image-upload-wrapper">
+                  <div class="image-preview-box" id="newDishImagePreview">
+                    <span style="font-size: 1.5rem; color: #94a3b8;">📷</span>
+                  </div>
+                  <div>
+                    <input type="file" id="newDishFileInput" accept="image/*" style="display: none;">
+                    <button type="button" class="nav-tab-btn" id="btnTriggerUpload" style="border: 1px solid var(--border);">
+                      Upload Image Preview
+                    </button>
+                    <input type="hidden" id="newDishImageUrl" value="/images/food-placeholder.svg">
+                    <div style="font-size: 0.75rem; color: #94a3b8; margin-top: 0.25rem;">JPG, PNG, WEBP or AVIF</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div style="margin-top: 1.5rem; display: flex; justify-content: flex-end;">
+              <button type="submit" class="place-order-btn" style="width: auto; padding: 0.75rem 2rem;">
+                💾 Save & Add Dish
+              </button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- ============================================== -->
+      <!-- SECTION 3: MENU PRICE SETTINGS                 -->
+      <!-- ============================================== -->
+      <section id="panelPriceSettings" style="display: none;">
+        <div style="margin-bottom: 1rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem;">
+          <div>
+            <h3 style="font-size: 1.25rem; font-weight: 800;">Menu Price Settings & Margin Breakdown</h3>
+            <p style="font-size: 0.85rem; color: var(--text-muted);">
+              Manage dish costs, profit margins, and selling prices. Formula: <strong>TOTAL = EXPENDITURE + PROFIT</strong>.
+            </p>
+          </div>
+
+          <div class="search-input-wrapper" style="max-width: 320px;">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="priceSearchInput" class="search-input" placeholder="Search dish name instantly...">
+          </div>
+        </div>
+
+        <div style="overflow-x: auto; background: white; border-radius: var(--radius-lg); border: 1px solid var(--border); box-shadow: var(--shadow-sm);">
+          <table class="price-settings-table">
+            <thead>
+              <tr>
+                <th style="min-width: 220px;">Dish</th>
+                <th>Slot / Category</th>
+                <th class="col-calc">1. EXPENDITURE</th>
+                <th class="col-calc">2. PROFIT</th>
+                <th class="col-calc">3. TOTAL (SELLING PRICE)</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="priceSettingsTableBody">
+              <!-- Populated by JS -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ============================================== -->
+      <!-- SECTION 4: UPDATE STOCK                        -->
+      <!-- ============================================== -->
+      <section id="panelStockAvailability" style="display: none;">
+        <!-- Low Stock Alerts Box (Stock < 5) -->
+        <div class="low-stock-alert-box" id="lowStockAlertSection">
+          <div style="display: flex; align-items: center; gap: 0.5rem; font-weight: 800; color: #b45309; margin-bottom: 0.5rem;">
+            <span>⚠️</span> Low Stock Alert (Remaining below 5 portions):
+          </div>
+          <div id="lowStockItemsList" style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
+            <!-- Populated by JS: exact dish name and remaining quantity -->
+          </div>
+        </div>
+
+        <div style="margin-bottom: 1rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem;">
+          <div>
+            <h3 style="font-size: 1.25rem; font-weight: 800;">📦 Update Stock</h3>
+            <p style="font-size: 0.85rem; color: var(--text-muted);">
+              Counter staff can update portions and manage stock independently. Quantities cannot drop below zero and reflect immediately in the customer menu (no OTP verification required).
+            </p>
+          </div>
+
+          <div class="search-input-wrapper" style="max-width: 320px;">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="stockSearchInput" class="search-input" placeholder="Search dish name instantly...">
+          </div>
+        </div>
+
+        <div style="overflow-x: auto;">
+          <table class="inventory-table">
+            <thead>
+              <tr>
+                <th>Item Details</th>
+                <th>Slots</th>
+                <th>Customer Price</th>
+                <th>Stock Quantity</th>
+                <th>Adjust Stock</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="stockAvailabilityTableBody">
+              <!-- Populated by JS -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ============================================== -->
+      <!-- SECTION 5: OUT OF STOCK                        -->
+      <!-- ============================================== -->
+      <section id="panelOutOfStock" style="display: none;">
+        <div style="margin-bottom: 1rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem;">
+          <div>
+            <h3 style="font-size: 1.25rem; font-weight: 800; color: #dc2626;">Sold Out & Unavailable Dishes</h3>
+            <p style="font-size: 0.85rem; color: var(--text-muted);">
+              Items automatically move here when stock reaches 0. Re-stocking immediately moves them back to active availability.
+            </p>
+          </div>
+
+          <div class="search-input-wrapper" style="max-width: 320px;">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="outOfStockSearchInput" class="search-input" placeholder="Search out of stock dish...">
+          </div>
+        </div>
+
+        <div id="outOfStockListContainer" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1rem;">
+          <!-- Populated by JS -->
+        </div>
+      </section>
+
+      <!-- ============================================== -->
+      <!-- SECTION 6: DAILY & MONTHLY PROFIT DASHBOARD     -->
+      <!-- ============================================== -->
+      <section id="panelProfitLoss" style="display: none;">
+        <div style="margin-bottom: 1.25rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+          <div>
+            <h3 style="font-size: 1.35rem; font-weight: 800;">Daily & Monthly Profit and Loss System</h3>
+            <p style="font-size: 0.85rem; color: var(--text-muted);">
+              Calculations based on actual completed orders and staff price margins (Expenditure, Profit, and Total Revenue).
+            </p>
+          </div>
+
+          <div style="display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap;">
+            <label style="font-size: 0.85rem; font-weight: 700; color: var(--text-muted);">Select Date:</label>
+            <input type="date" id="pnlDateFilter" class="form-input" style="padding: 0.4rem 0.65rem;">
+            <button class="nav-tab-btn" id="btnRecordExpenseModal" style="background: var(--primary); color: white;">
+              ➕ Record Expense
+            </button>
+          </div>
+        </div>
+
+        <p style="font-size: 0.8rem; color: #64748b; font-style: italic; margin-bottom: 1rem;">
+          * Note: Profit displayed is a simple daily estimate based on recorded orders and expenses, not net accounting profit.
+        </p>
+
+        <!-- A. Daily Calculation Cards -->
+        <h4 style="font-size: 1.05rem; font-weight: 800; margin-bottom: 0.65rem; color: var(--text-main);">
+          📅 Daily Summary (<span id="pnlDailyDateLabel">Today</span>)
+        </h4>
+        <div class="pnl-grid">
+          <div class="pnl-metric-card revenue">
+            <span class="label">Total Daily Revenue</span>
+            <span class="value" id="pnlDailyRevenue">₹0</span>
+            <span class="sub">Sum of completed item prices</span>
+          </div>
+          <div class="pnl-metric-card expense">
+            <span class="label">Total Daily Expenditure</span>
+            <span class="value" id="pnlDailyExpenditure">₹0</span>
+            <span class="sub">Items cost + recorded expenses</span>
+          </div>
+          <div class="pnl-metric-card profit">
+            <span class="label">Total Daily Profit</span>
+            <span class="value" id="pnlDailyProfit">₹0</span>
+            <span class="sub">From Menu Profit values</span>
+          </div>
+          <div class="pnl-metric-card">
+            <span class="label">Completed Orders</span>
+            <span class="value" id="pnlDailyOrders">0</span>
+            <span class="sub">Excludes cancelled orders</span>
+          </div>
+        </div>
+
+        <!-- B. Monthly Calculation Cards -->
+        <h4 style="font-size: 1.05rem; font-weight: 800; margin-bottom: 0.65rem; margin-top: 1.5rem; color: var(--text-main);">
+          🗓️ Monthly Summary (<span id="pnlMonthLabel">This Month</span>)
+        </h4>
+        <div class="pnl-grid">
+          <div class="pnl-metric-card revenue">
+            <span class="label">Total Monthly Revenue</span>
+            <span class="value" id="pnlMonthlyRevenue">₹0</span>
+            <span class="sub">Completed order total</span>
+          </div>
+          <div class="pnl-metric-card expense">
+            <span class="label">Total Monthly Expenditure</span>
+            <span class="value" id="pnlMonthlyExpenditure">₹0</span>
+            <span class="sub">Menu expenditure + expenses</span>
+          </div>
+          <div class="pnl-metric-card profit">
+            <span class="label">Total Monthly Profit</span>
+            <span class="value" id="pnlMonthlyProfit">₹0</span>
+            <span class="sub">Calculated via Menu Profit margins</span>
+          </div>
+          <div class="pnl-metric-card">
+            <span class="label">Monthly Orders</span>
+            <span class="value" id="pnlMonthlyOrders">0</span>
+            <span class="sub">Successfully served</span>
+          </div>
+        </div>
+
+        <!-- Daily Orders & Recorded Expenses Breakdown -->
+        <div class="form-grid-2" style="margin-top: 1.5rem;">
+          <div style="background: white; border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 1rem;">
+            <h4 style="font-size: 0.95rem; font-weight: 800; margin-bottom: 0.75rem;">Completed Orders Behind Figures</h4>
+            <div id="pnlOrdersList" style="max-height: 280px; overflow-y: auto;">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <div style="background: white; border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 1rem;">
+            <h4 style="font-size: 0.95rem; font-weight: 800; margin-bottom: 0.75rem;">Recorded Daily Expenses</h4>
+            <div id="pnlExpensesList" style="max-height: 280px; overflow-y: auto;">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================== -->
+      <!-- SECTION 7: ACTIVITY & RESTOCK LOGS             -->
+      <!-- ============================================== -->
+      <section id="panelLogs" style="display: none;">
+        <div style="margin-bottom: 1rem;">
+          <h3 style="font-size: 1.15rem; font-weight: 800;">Real-Time Inventory & Order Audit Trail</h3>
+          <p style="font-size: 0.82rem; color: #64748b;">Tracks stock deductions, manual adjustments, and cancellations with automatic restocking.</p>
+        </div>
+        <div class="audit-log-list" id="logsList">
+          <!-- Populated by JS -->
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- ======================================================== -->
+  <!-- CART & CHECKOUT DRAWER                                   -->
+  <!-- ======================================================== -->
+  <div class="drawer-backdrop" id="cartDrawerBackdrop">
+    <div class="cart-drawer">
+      <div class="drawer-header">
+        <div class="drawer-title">
+          <span>🛒 Your Order</span>
+        </div>
+        <button class="close-btn" id="closeCartBtn" aria-label="Close cart">✕</button>
+      </div>
+
+      <div class="drawer-body">
+        <!-- Stock Conflict Error Alert -->
+        <div class="conflict-alert" id="cartConflictAlert" style="display: none;"></div>
+
+        <!-- Cart Items List -->
+        <div class="cart-items-list" id="cartItemsList">
+          <!-- Populated by JS -->
+        </div>
+
+        <!-- Customer Checkout Details Form -->
+        <form class="checkout-form" id="checkoutForm">
+          <div class="form-group">
+            <label class="form-label" for="custName">Your Name <span>*</span></label>
+            <input type="text" id="custName" class="form-input" placeholder="e.g. Anand Kumar" required>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="custPhone">Phone Number (10 digits) <span>*</span></label>
+            <input type="tel" id="custPhone" class="form-input" placeholder="e.g. 9876543210" pattern="[0-9]{10}" maxlength="10" required>
+            <div id="phoneErrorMsg" style="display: none; color: #dc2626; font-size: 0.78rem; margin-top: 0.25rem;">
+              ⚠️ Customer phone number must be exactly 10 digits.
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="orderNotes">Order Notes / Kitchen Instructions</label>
+            <textarea id="orderNotes" class="form-textarea" rows="2" placeholder="e.g. Extra coconut chutney, crispy roast, less sugar in coffee..."></textarea>
+          </div>
+
+          <!-- UPI Payment Section in Cart -->
+          <div class="upi-payment-container" id="upiCartContainer" style="background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: var(--radius-md); padding: 1rem; margin-top: 0.75rem;">
+            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.5rem;">
+              <span style="font-weight: 800; font-size: 0.95rem; color: #1e293b; display: flex; align-items: center; gap: 0.4rem;">
+                <span>📲</span> UPI Payment Required
+              </span>
+              <span class="upi-pending-badge" id="upiStatusBadge" style="background: #fef3c7; color: #92400e; border: 1px solid #fde68a; font-size: 0.72rem; font-weight: 800; padding: 2px 8px; border-radius: 9999px;">
+                Payment Pending
+              </span>
+            </div>
+
+            <div style="font-size: 0.82rem; color: #475569; margin-bottom: 0.75rem;">
+              <div>Payee: <strong>Amenity Center</strong></div>
+              <div>UPI ID: <strong style="color: var(--primary); font-family: monospace; font-size: 0.88rem;">pritraj8055@okhdfcbank</strong></div>
+              <div>Amount to Pay: <strong id="upiCartAmount" style="color: #047857; font-size: 1rem;">₹0</strong></div>
+            </div>
+
+            <div style="text-align: center; margin: 0.75rem 0;">
+              <div id="upiQrWrapper" style="display: inline-block; background: white; padding: 8px; border: 1px solid var(--border); border-radius: var(--radius-md); box-shadow: var(--shadow-sm);">
+                <img id="upiQrImage" src="" alt="UPI Payment QR Code" style="width: 160px; height: 160px; display: block; margin: 0 auto;">
+              </div>
+              <div style="font-size: 0.75rem; color: #64748b; margin-top: 0.4rem;">
+                Scan with Google Pay, PhonePe, Paytm, or any UPI app
+              </div>
+            </div>
+
+            <div style="text-align: center; margin-top: 0.5rem;">
+              <a id="btnUpiDeepLink" href="#" class="nav-tab-btn" style="display: inline-flex; width: 100%; justify-content: center; background: #047857; color: white; font-weight: 700; padding: 0.6rem 1rem; text-decoration: none; border-radius: var(--radius-sm);">
+                🚀 Open UPI App to Pay
+              </a>
+            </div>
+
+            <div style="margin-top: 0.85rem; padding-top: 0.75rem; border-top: 1px dashed #cbd5e1;">
+              <div style="font-size: 0.75rem; color: #475569; line-height: 1.4;">
+                After paying in your UPI app, tap <strong>“I have paid”</strong> below to confirm and place your order.
+              </div>
+            </div>
+          </div>
+
+          <!-- OTP Verification Section (Disabled for this phase) -->
+          <div id="otpSection" style="display: none !important;">
+          </div>
+        </form>
+      </div>
+
+      <div class="drawer-footer">
+        <div class="summary-row">
+          <span>Estimated Prep Time</span>
+          <span style="font-weight: 700; color: #047857;">10 – 15 mins</span>
+        </div>
+        <div class="summary-row">
+          <span>Subtotal</span>
+          <span id="cartSubtotal" style="font-weight: 700;">₹0</span>
+        </div>
+        <div class="summary-row total-row">
+          <span>Total Amount</span>
+          <span id="cartTotal" style="color: var(--primary);">₹0</span>
+        </div>
+
+        <button type="submit" form="checkoutForm" class="place-order-btn" id="checkoutBtn" disabled>
+          <span>I have paid</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- MODAL: COMMON FOOD ORDERING QR CODE                      -->
+  <!-- ======================================================== -->
+  <div class="modal-backdrop" id="qrModal">
+    <div class="modal-card" style="max-width: 480px;">
+      <div class="modal-header">
+        <h3 style="font-weight: 800; font-size: 1.15rem; display: flex; align-items: center; gap: 0.5rem;">
+          <span>📱</span> Common Food Ordering QR Code
+        </h3>
+        <button class="close-btn" id="closeQrModalBtn" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body qr-modal-container">
+        <p style="font-size: 0.88rem; color: var(--text-muted);">
+          Scan with any mobile phone camera or UPI app. Students, parents, and visitors can immediately browse the live menu and place orders.
+        </p>
+
+        <div class="qr-image-display" id="qrImageWrapper">
+          <img id="commonQrImg" src="/api/qr?format=png" alt="Scan to Order Food Online">
+        </div>
+
+        <div class="qr-link-copy-box">
+          <input type="text" id="commonOrderLinkInput" readonly value="http://localhost:3000/#order">
+          <button type="button" class="nav-tab-btn" id="btnCopyOrderLink" style="padding: 0.35rem 0.75rem; font-size: 0.8rem;">
+            Copy Link
+          </button>
+        </div>
+
+        <a href="/api/qr?format=download" class="place-order-btn" style="text-decoration: none; display: flex; justify-content: center; align-items: center; gap: 0.5rem;" download="south-indian-menu-qr.png">
+          <span>📥 Download High-Res QR Code</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- MODAL: RECORD STAFF EXPENSE                              -->
+  <!-- ======================================================== -->
+  <div class="modal-backdrop" id="expenseModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 style="font-weight: 800; font-size: 1.15rem; display: flex; align-items: center; gap: 0.5rem;">
+          <span>💸</span> Record Daily Stall Expense
+        </h3>
+        <button class="close-btn" id="closeExpenseModalBtn" aria-label="Close">✕</button>
+      </div>
+      <form id="recordExpenseForm">
+        <div class="modal-body">
+          <div class="form-group">
+            <label class="form-label" for="expenseAmount">Expense Amount (₹) <span>*</span></label>
+            <input type="number" id="expenseAmount" class="form-input" placeholder="e.g. 450" min="1" step="any" required>
+          </div>
+          <div class="form-group" style="margin-top: 0.75rem;">
+            <label class="form-label" for="expenseCategory">Category / Reason <span>*</span></label>
+            <select id="expenseCategory" class="form-input" required>
+              <option value="Groceries & Ingredients">Groceries & Ingredients (Dal, Rice, Oil)</option>
+              <option value="Vegetables & Dairy">Fresh Vegetables & Dairy (Milk, Curd)</option>
+              <option value="Gas & Utilities">Cooking Gas & Utilities</option>
+              <option value="Packaging & Disposables">Packaging & Disposables</option>
+              <option value="Maintenance & Cleaning">Maintenance & Cleaning</option>
+              <option value="Other Expenses">Other Miscellaneous</option>
+            </select>
+          </div>
+          <div class="form-group" style="margin-top: 0.75rem;">
+            <label class="form-label" for="expenseNote">Notes / Details</label>
+            <input type="text" id="expenseNote" class="form-input" placeholder="e.g. 5kg urad dal, 10L fresh cow milk">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="nav-tab-btn" id="btnCancelExpense" style="border: 1px solid var(--border);">Cancel</button>
+          <button type="submit" class="place-order-btn" style="width: auto; padding: 0.5rem 1.25rem;">Save Expense</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- MODAL: EDIT DISH DETAILS                                 -->
+  <!-- ======================================================== -->
+  <div class="modal-backdrop" id="editDishModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 style="font-weight: 800; font-size: 1.15rem;">Edit Menu Dish</h3>
+        <button class="close-btn" id="closeEditDishModalBtn">✕</button>
+      </div>
+      <form id="editDishForm">
+        <input type="hidden" id="editDishId">
+        <div class="modal-body">
+          <div class="form-group">
+            <label class="form-label" for="editDishName">Dish Name</label>
+            <input type="text" id="editDishName" class="form-input" required>
+          </div>
+          <div class="form-group" style="margin-top: 0.75rem;">
+            <label class="form-label" for="editDishDesc">Description</label>
+            <textarea id="editDishDesc" class="form-textarea" rows="2"></textarea>
+          </div>
+          <div class="form-grid-3" style="margin-top: 0.75rem;">
+            <div class="form-group">
+              <label class="form-label">Expenditure (₹)</label>
+              <input type="number" id="editDishExp" class="form-input" min="0">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Profit (₹)</label>
+              <input type="number" id="editDishProfit" class="form-input" min="0">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Total Selling Price (₹)</label>
+              <input type="number" id="editDishPrice" class="form-input" min="0">
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="nav-tab-btn" id="btnCancelEditDish" style="border: 1px solid var(--border);">Cancel</button>
+          <button type="submit" class="place-order-btn" style="width: auto; padding: 0.5rem 1.25rem;">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- MODAL: STAFF LOGIN                                       -->
+  <!-- ======================================================== -->
+  <div class="modal-backdrop" id="staffLoginModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 style="font-weight: 800; font-size: 1.15rem; display: flex; align-items: center; gap: 0.5rem;">
+          <span>👨‍🍳</span> Counter Staff Login
+        </h3>
+        <button class="close-btn" onclick="window.customerApp.switchView('menu')" aria-label="Cancel">✕</button>
+      </div>
+      <div class="modal-body">
+        <div style="background: #eff6ff; border: 1px solid #bfdbfe; color: #1e40af; padding: 0.65rem 0.85rem; border-radius: var(--radius-sm); font-size: 0.8rem; margin-bottom: 1rem;">
+          <strong>Staff Portal:</strong><br>
+          Authorized counter staff and supervisor login only.
+        </div>
+
+        <div id="staffLoginError" style="display: none; background: #fee2e2; border: 1px solid #fecaca; color: #991b1b; padding: 0.65rem; border-radius: var(--radius-sm); font-size: 0.82rem; margin-bottom: 0.85rem;"></div>
+
+        <form id="staffLoginForm" style="display: flex; flex-direction: column; gap: 0.85rem;">
+          <div class="form-group">
+            <label class="form-label" for="staffUsernameInput">Staff Username</label>
+            <input type="text" id="staffUsernameInput" class="form-input" placeholder="e.g. sigma" required autocomplete="username">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="staffPasswordInput">Password</label>
+            <input type="password" id="staffPasswordInput" class="form-input" placeholder="••••••••" required autocomplete="current-password">
+          </div>
+          <div style="margin-top: 0.5rem;">
+            <button type="submit" class="place-order-btn" style="width: 100%; padding: 0.65rem 1rem;">
+              Sign In →
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- MODAL: CUSTOMER ORDER EDIT MODAL (PRE-ACCEPTANCE ONLY)   -->
+  <!-- ======================================================== -->
+  <div class="modal-backdrop" id="editCustomerOrderModal">
+    <div class="modal-card" style="max-width: 540px; max-height: 85vh; display: flex; flex-direction: column;">
+      <div class="modal-header">
+        <h3 style="font-weight: 800; font-size: 1.15rem; display: flex; align-items: center; gap: 0.5rem;">
+          <span>✏️</span> Edit Order Items
+        </h3>
+        <button class="close-btn" id="closeEditCustomerOrderModalBtn" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body" style="overflow-y: auto; flex: 1; padding: 1.25rem;">
+        <div style="background: #f0fdf4; border: 1px solid #bbf7d0; padding: 0.65rem 0.85rem; border-radius: var(--radius-sm); font-size: 0.8rem; color: #166534; margin-bottom: 0.85rem;">
+          ℹ️ You can edit your order items while counter staff has not accepted it. Prices and stock will be refreshed from the kitchen server.
+        </div>
+        <div id="editCustomerOrderItemsList" style="display: flex; flex-direction: column; gap: 0.65rem;">
+          <!-- Populated by JS -->
+        </div>
+        <div class="form-group" style="margin-top: 1rem;">
+          <label class="form-label" for="editOrderNotesInput">Updated Order Notes</label>
+          <textarea id="editOrderNotesInput" class="form-textarea" rows="2"></textarea>
+        </div>
+        <div style="background: #f8fafc; border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 0.75rem; margin-top: 0.75rem;">
+          <div style="display: flex; justify-content: space-between; font-size: 0.85rem;">
+            <span>Previous Total:</span>
+            <strong id="editOrderPrevTotal">₹0</strong>
+          </div>
+          <div style="display: flex; justify-content: space-between; font-size: 0.95rem; font-weight: 800; margin-top: 0.25rem;">
+            <span>New Calculated Total:</span>
+            <strong id="editOrderNewTotal" style="color: var(--primary);">₹0</strong>
+          </div>
+          <div id="editOrderReconciliationMsg" style="font-size: 0.78rem; color: #b45309; margin-top: 0.35rem; font-weight: 700;"></div>
+        </div>
+      </div>
+      <div class="modal-footer" style="justify-content: space-between;">
+        <button type="button" class="nav-tab-btn" id="btnCancelCustomerOrderEdit" style="border: 1px solid var(--border);">Cancel</button>
+        <button type="button" class="place-order-btn" id="btnSaveCustomerOrderEdit" style="width: auto; padding: 0.5rem 1.25rem;">Save & Update Order</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- MODAL: CANCEL ORDER REASON                               -->
+  <!-- ======================================================== -->
+  <div class="modal-backdrop" id="cancelModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 style="font-weight: 800; font-size: 1.1rem; color: #dc2626;">Cancel Order & Return Stock</h3>
+        <button class="close-btn" id="closeCancelModalBtn">✕</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size: 0.88rem; color: #475569; margin-bottom: 0.85rem;">
+          Cancelling this order will immediately restore all reserved item portions back to the kitchen inventory.
+        </p>
+        <div class="form-group">
+          <label class="form-label" for="cancelReasonInput">Reason for Cancellation</label>
+          <input type="text" id="cancelReasonInput" class="form-input" placeholder="e.g. Customer requested, out of ingredients...">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="nav-tab-btn" onclick="document.getElementById('cancelModal').classList.remove('open')" style="border: 1px solid var(--border);">
+          Keep Order
+        </button>
+        <button class="action-btn" id="confirmCancelBtn" style="background: #dc2626; color: white;">
+          Confirm Cancellation
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- MODAL: ORDER HISTORY (SAVED ORDERS & LIVE STATUS)        -->
+  <!-- ======================================================== -->
+  <div class="modal-backdrop" id="orderHistoryModal">
+    <div class="modal-card" style="max-width: 620px; max-height: 85vh; display: flex; flex-direction: column;">
+      <div class="modal-header">
+        <h3 style="font-weight: 800; font-size: 1.15rem; display: flex; align-items: center; gap: 0.5rem;">
+          <span>📜</span> Your Order History
+        </h3>
+        <div style="display: flex; gap: 0.5rem; align-items: center;">
+          <button type="button" class="nav-tab-btn" id="btnRefreshHistory" title="Refresh order status" style="padding: 0.35rem 0.65rem; font-size: 0.8rem; border: 1px solid var(--border); background: white;">
+            🔄 Refresh
+          </button>
+          <button class="close-btn" id="closeOrderHistoryModalBtn" aria-label="Close">✕</button>
+        </div>
+      </div>
+      <div class="modal-body" style="overflow-y: auto; flex: 1; padding: 1.25rem;">
+        <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1rem;">
+          Saved on this device. Click on any order below to track its live preparation progress or view the detailed bill.
+        </p>
+        <div id="orderHistoryList" style="display: flex; flex-direction: column; gap: 0.85rem;">
+          <!-- Dynamically populated -->
+        </div>
+      </div>
+      <div class="modal-footer" style="justify-content: space-between; align-items: center;">
+        <span style="font-size: 0.8rem; color: var(--text-muted);" id="orderHistorySummaryText">0 orders saved</span>
+        <button type="button" class="nav-tab-btn" id="btnCloseHistoryFooter" style="border: 1px solid var(--border);">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- Scripts -->
+  <script src="/js/sound.js"></script>
+  <script src="/js/sse.js"></script>
+  <script src="/js/app.js"></script>
+  <script src="/js/staff.js"></script>
+</body>
+</html>

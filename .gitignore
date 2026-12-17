@@ -1,0 +1,22 @@
+# Dependencies
+node_modules/
+
+# Environment variables & local secrets
+.env
+.env.local
+.env.*.local
+
+# Large local tunnel binary (>50 MB) - keep locally for start-public.bat, do not push to GitHub
+cloudflared.exe
+
+# Runtime SQLite database files (auto-created & seeded on startup)
+data/*.db
+data/*.db-shm
+data/*.db-wal
+data/*.bak
+
+# Local generated artifacts / duplicate static build folder
+PUBLIC_URL.txt
+www/
+.netlify/
+*.log

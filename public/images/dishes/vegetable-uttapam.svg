@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" width="100%" height="100%">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fef3c7" />
+      <stop offset="100%" stop-color="#fde68a" />
+    </linearGradient>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="4" stdDeviation="4" flood-opacity="0.15" />
+    </filter>
+  </defs>
+  <rect width="100%" height="100%" fill="url(#bg)" />
+  <!-- Banana Leaf / Plate Base -->
+  <ellipse cx="200" cy="135" rx="155" ry="95" fill="#15803d" opacity="0.9" />
+  <ellipse cx="200" cy="135" rx="145" ry="85" fill="#16a34a" />
+  <line x1="55" y1="135" x2="345" y2="135" stroke="#14532d" stroke-width="2" opacity="0.4" />
+  <path d="M100 85 L140 135 M180 65 L210 135 M260 70 L275 135 M120 185 L150 135 M200 205 L220 135 M280 195 L290 135" stroke="#14532d" stroke-width="1.5" opacity="0.3" />
+  
+  <!-- Dish Content -->
+  
+    <ellipse cx="200" cy="135" rx="100" ry="58" fill="#b45309" filter="url(#shadow)" />
+    <ellipse cx="200" cy="133" rx="95" ry="54" fill="#fef3c7" />
+    <!-- Multicolored Vegetable Medley -->
+    <!-- Carrots (Orange) -->
+    <rect x="145" y="115" width="8" height="6" fill="#f97316" /><rect x="215" y="115" width="8" height="6" fill="#f97316" />
+    <rect x="175" y="133" width="8" height="6" fill="#f97316" /><rect x="195" y="155" width="8" height="6" fill="#f97316" />
+    <!-- Capsicum (Green) -->
+    <rect x="170" y="115" width="9" height="7" fill="#16a34a" /><rect x="140" y="135" width="9" height="7" fill="#16a34a" />
+    <rect x="220" y="135" width="9" height="7" fill="#16a34a" /><rect x="165" y="153" width="9" height="7" fill="#16a34a" />
+    <!-- Tomatoes (Red) -->
+    <rect x="190" y="112" width="10" height="8" rx="2" fill="#ef4444" /><rect x="245" y="135" width="10" height="8" rx="2" fill="#ef4444" />
+    <rect x="155" y="145" width="10" height="8" rx="2" fill="#ef4444" /><rect x="225" y="155" width="10" height="8" rx="2" fill="#ef4444" />
+    <!-- Onions (Purple) -->
+    <rect x="130" y="125" width="8" height="6" fill="#9333ea" /><rect x="200" y="140" width="8" height="6" fill="#9333ea" />
+  
+
+  <!-- Title Badge Banner -->
+  <rect x="0" y="218" width="400" height="42" fill="rgba(15, 23, 42, 0.85)" />
+  <text x="200" y="236" font-family="-apple-system, sans-serif" font-size="14" font-weight="800" fill="#ffffff" text-anchor="middle">Vegetable Uttapam</text>
+  <text x="200" y="251" font-family="-apple-system, sans-serif" font-size="11" font-weight="600" fill="#fde047" text-anchor="middle">Loaded with carrots, capsicum, onions & tomatoes</text>
+</svg>
