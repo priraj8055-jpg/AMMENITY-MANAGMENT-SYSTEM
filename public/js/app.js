@@ -698,7 +698,7 @@
       const cartQty = inCart ? inCart.quantity : 0;
       const isPriceUnset = item.price === null || item.price === undefined;
       const isSoldOut = item.stock <= 0 || item.is_available === 0;
-      const isLowStock = !isSoldOut && item.stock <= 5;
+      const isLowStock = !isSoldOut && item.stock < 10;
 
       let stockBadgeHtml = '';
       if (isSoldOut) {

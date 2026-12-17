@@ -106,6 +106,8 @@
     stockSearchInput: document.getElementById('stockSearchInput'),
     stockAvailabilityTableBody: document.getElementById('stockAvailabilityTableBody'),
     lowStockItemsList: document.getElementById('lowStockItemsList'),
+    staffGlobalLowStockBanner: document.getElementById('staffGlobalLowStockBanner'),
+    staffGlobalLowStockList: document.getElementById('staffGlobalLowStockList'),
 
     // Out of Stock Section
     outOfStockSearchInput: document.getElementById('outOfStockSearchInput'),
@@ -643,7 +645,7 @@
 
     if (items.length === 0) {
       staffEls.priceSettingsTableBody.innerHTML = `
-        <tr><td colspan="6" style="text-align: center; padding: 2rem; color: #64748b;">No dishes found matching search</td></tr>
+        <tr><td colspan="7" style="text-align: center; padding: 2rem; color: #64748b;">No dishes found matching search</td></tr>
       `;
       return;
     }
@@ -654,12 +656,18 @@
       const total = item.price !== null ? item.price : (exp + prof);
       const isPending = item.price === null || item.price === undefined;
       const slotsStr = (item.slots || [item.category_slug || 'breakfast']).join(', ');
+      const stockVal = Number(item.stock) || 0;
+      const stockAlertText = stockVal === 0
+        ? '<span style="color: #dc2626; font-weight: 700;">Out of stock (0)</span>'
+        : (stockVal < 10
+            ? `<span style="color: #d97706; font-weight: 700;">⚠️ Low Stock (${stockVal} left)</span>`
+            : `${stockVal} in stock`);
 
       return `
         <tr data-item-id="${item.id}">
           <td>
             <strong>${item.name}</strong>
-            <div style="font-size: 0.75rem; color: #64748b;">${item.stock} in stock</div>
+            <div style="font-size: 0.75rem; color: #64748b;">${stockAlertText}</div>
           </td>
           <td style="text-transform: capitalize; font-size: 0.85rem; color: #475569;">
             ${slotsStr}
@@ -687,6 +695,18 @@
             <span class="price-total-badge" id="total-badge-${item.id}">
               ${isPending && total === 0 ? 'Price not set' : formatCurrency(total)}
             </span>
+          </td>
+          <!-- 4. STOCK (Separate Modify/Update Stock Column) -->
+          <td>
+            <div class="stock-adjust-group" style="display: flex; align-items: center; gap: 0.25rem; flex-wrap: nowrap;">
+              <button type="button" class="quick-adj-btn" onclick="window.staffApp.adjustPriceStock(${item.id}, -1)" title="Decrease stock by 1">-1</button>
+              <input type="number" class="stock-num-input" id="price-stock-input-${item.id}"
+                     value="${stockVal}" min="0" step="1"
+                     aria-label="Stock for ${item.name}"
+                     onkeydown="if(event.key==='Enter'){event.preventDefault();window.staffApp.savePriceRowStock(${item.id});}">
+              <button type="button" class="quick-adj-btn" onclick="window.staffApp.adjustPriceStock(${item.id}, 1)" title="Increase stock by 1">+1</button>
+              <button type="button" class="nav-tab-btn" onclick="window.staffApp.savePriceRowStock(${item.id})" style="padding: 0.25rem 0.55rem; font-size: 0.75rem; background: #0f766e; color: white;" title="Update stock only">Update</button>
+            </div>
           </td>
           <td>
             <div style="display: flex; gap: 0.35rem;">
@@ -786,16 +806,49 @@
     }
   }
 
+  function renderGlobalLowStockNotification(items) {
+    const lowItems = (items || []).filter(it => Number(it.stock) < 10);
+
+    if (staffEls.staffGlobalLowStockBanner && staffEls.staffGlobalLowStockList) {
+      if (lowItems.length === 0) {
+        staffEls.staffGlobalLowStockBanner.style.display = 'none';
+        staffEls.staffGlobalLowStockList.innerHTML = '';
+      } else {
+        staffEls.staffGlobalLowStockBanner.style.display = 'block';
+        staffEls.staffGlobalLowStockList.innerHTML = lowItems.map(it => {
+          const isZero = Number(it.stock) <= 0;
+          return `
+            <span class="low-stock-pill" style="${isZero ? 'background:#fee2e2;color:#b91c1c;border-color:#fca5a5;' : ''}">
+              ${isZero ? '🚫' : '⚠️'} <strong>${it.name}</strong> – ${isZero ? 'Out of Stock (0)' : `${it.stock} left`}
+            </span>
+          `;
+        }).join('');
+      }
+    }
+
+    // Notify staff once per change when any product stock is below 10
+    const alertKey = lowItems.map(it => `${it.id}:${it.stock}`).join('|');
+    if (lowItems.length > 0 && staffState.lastLowStockAlertKey !== alertKey) {
+      staffState.lastLowStockAlertKey = alertKey;
+      const preview = lowItems.slice(0, 3).map(it => `${it.name} (${it.stock})`).join(', ');
+      const extra = lowItems.length > 3 ? ` +${lowItems.length - 3} more` : '';
+      window.showToast(`⚠️ Low Stock Alert (<10): ${preview}${extra}`, 'error', 6000);
+    } else if (lowItems.length === 0) {
+      staffState.lastLowStockAlertKey = '';
+    }
+  }
+
   function renderStockAvailability() {
     if (!staffState.inventory) return;
 
     const items = staffState.inventory.items || [];
+    renderGlobalLowStockNotification(items);
 
-    // 1. Low-stock alerts: below 5 portions (dish name + remaining quantity)
-    const lowStockItems = items.filter(it => it.stock > 0 && it.stock < 5);
+    // 1. Low-stock alerts: below 10 portions (dish name + remaining quantity)
+    const lowStockItems = items.filter(it => it.stock > 0 && it.stock < 10);
     if (staffEls.lowStockItemsList) {
       if (lowStockItems.length === 0) {
-        staffEls.lowStockItemsList.innerHTML = `<span style="font-size: 0.85rem; color: #047857;">✓ All stock levels are sufficient (no items below 5).</span>`;
+        staffEls.lowStockItemsList.innerHTML = `<span style="font-size: 0.85rem; color: #047857;">✓ All stock levels are sufficient (no items below 10).</span>`;
       } else {
         staffEls.lowStockItemsList.innerHTML = lowStockItems.map(it => `
           <span class="low-stock-pill">
@@ -825,7 +878,7 @@
       let statusBadge = '';
       if (item.stock === 0 || item.is_available === 0) {
         statusBadge = `<span class="stock-tag out-of-stock">Sold Out (0)</span>`;
-      } else if (item.stock < 5) {
+      } else if (item.stock < 10) {
         statusBadge = `<span class="stock-tag low-stock">Low Stock (${item.stock})</span>`;
       } else {
         statusBadge = `<span class="stock-tag in-stock">Good (${item.stock})</span>`;
@@ -912,6 +965,24 @@
     await updateItemStockOnServer(itemId, { stock: newVal, is_available: newVal > 0 ? 1 : 0 });
   }
 
+  async function adjustPriceStock(itemId, delta) {
+    const input = document.getElementById(`price-stock-input-${itemId}`);
+    const currentVal = input ? parseInt(input.value, 10) || 0 : 0;
+    const newVal = Math.max(0, currentVal + delta);
+    if (input) input.value = newVal;
+    await updateItemStockOnServer(itemId, { stock: newVal, is_available: newVal > 0 ? 1 : 0 });
+  }
+
+  async function savePriceRowStock(itemId) {
+    const input = document.getElementById(`price-stock-input-${itemId}`);
+    const parsed = parseInt(input ? input.value : '', 10);
+    if (isNaN(parsed) || parsed < 0) {
+      window.showToast('Please enter a valid non-negative stock quantity', 'error');
+      return;
+    }
+    await updateItemStockOnServer(itemId, { stock: parsed, is_available: parsed > 0 ? 1 : 0 });
+  }
+
   async function saveItemStock(itemId) {
     const input = document.getElementById(`stock-input-${itemId}`);
     const num = Math.max(0, parseInt(input ? input.value : 0, 10) || 0);
@@ -940,15 +1011,22 @@
       const json = await res.json();
       if (res.status === 200 && json.success) {
         window.showToast(`Updated "${json.data.name}" stock to ${json.data.stock}`, 'success', 2500);
-        // Immediately reflect updated item in local inventory cache
+        // Immediately reflect updated item in local inventory & menu caches
         if (staffState.inventory && Array.isArray(staffState.inventory.items)) {
           const idx = staffState.inventory.items.findIndex(it => it.id === json.data.id);
           if (idx !== -1) {
             staffState.inventory.items[idx] = json.data;
           }
         }
+        if (Array.isArray(staffState.menuItems)) {
+          const mIdx = staffState.menuItems.findIndex(it => it.id === json.data.id);
+          if (mIdx !== -1) {
+            staffState.menuItems[mIdx] = { ...staffState.menuItems[mIdx], ...json.data };
+          }
+        }
         renderStockAvailability();
         renderOutOfStock();
+        renderPriceSettings();
         await fetchInventory();
         fetchMenuForStaff();
         if (window.customerApp && window.customerApp.refreshMenu) {
@@ -1275,6 +1353,8 @@
     markPaid,
     promptCancelOrder,
     adjustStock,
+    adjustPriceStock,
+    savePriceRowStock,
     setStockDirect,
     saveItemStock,
     toggleAvailability,

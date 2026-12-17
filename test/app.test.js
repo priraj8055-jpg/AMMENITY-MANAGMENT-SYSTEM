@@ -831,4 +831,46 @@ test('South Indian Menu Ordering System - Test Suite', async (t) => {
     // Restore item 1 original stock
     db.updateItemStock(1, { stock: originalStock, is_available: 1 });
   });
+
+  await t.test('21. Egg Rice Image & Low Stock (<10) Notification Threshold', async () => {
+    // Verify Egg Rice has the dedicated image path
+    const menuRes = await dispatchRequest(app.server, { path: '/api/menu' });
+    assert.equal(menuRes.statusCode, 200);
+    const eggRice = menuRes.data.data.find(it => it.name === 'Egg Rice');
+    assert.ok(eggRice, 'Egg Rice should exist in menu');
+    assert.equal(eggRice.image_url, '/assets/egg-rice.jpg');
+
+    const imgRes = await dispatchRequest(app.server, { path: '/assets/egg-rice.jpg' });
+    assert.equal(imgRes.statusCode, 200);
+
+    // Login as counter staff and drop Egg Rice stock below 10
+    const loginRes = await dispatchRequest(app.server, {
+      path: '/api/auth/login',
+      method: 'POST',
+      body: { username: 'staff', password: 'counter123' }
+    });
+    const token = loginRes.data.token;
+    const origStock = eggRice.stock;
+
+    const updRes = await dispatchRequest(app.server, {
+      path: `/api/staff/inventory/${eggRice.id}`,
+      method: 'PATCH',
+      headers: { authorization: `Bearer ${token}` },
+      body: { stock: 8 }
+    });
+    assert.equal(updRes.statusCode, 200);
+    assert.equal(updRes.data.data.stock, 8);
+
+    const invRes = await dispatchRequest(app.server, {
+      path: '/api/staff/inventory',
+      method: 'GET',
+      headers: { authorization: `Bearer ${token}` }
+    });
+    assert.equal(invRes.statusCode, 200);
+    assert.equal(invRes.data.data.lowStockThreshold, 10);
+    assert.ok(invRes.data.data.lowStockItems.some(it => it.id === eggRice.id && it.stock === 8));
+
+    // Restore original stock
+    db.updateItemStock(eggRice.id, { stock: origStock, is_available: 1 });
+  });
 });

@@ -233,6 +233,18 @@
     </div>
 
     <div class="main-container" id="staffDashboardContent" style="padding-top: 1rem;">
+      <!-- Global Staff Low Stock Notification Banner (Stock < 10) -->
+      <div class="low-stock-alert-box" id="staffGlobalLowStockBanner" style="display: none; margin-bottom: 1rem;">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.45rem;">
+          <div style="display: flex; align-items: center; gap: 0.5rem; font-weight: 800; color: #b45309;">
+            <span>🔔</span> Low Stock Notification (Product stock below 10):
+          </div>
+          <button type="button" class="nav-tab-btn" onclick="window.staffApp.switchSubTab('stockAvailability')" style="padding: 0.25rem 0.65rem; font-size: 0.78rem; background: #fff; border: 1px solid #f59e0b; color: #b45309;">
+            View All Stock →
+          </button>
+        </div>
+        <div id="staffGlobalLowStockList" style="display: flex; flex-wrap: wrap; gap: 0.4rem;"></div>
+      </div>
 
       <!-- ============================================== -->
       <!-- SECTION 1: INCOMING ORDERS                     -->
@@ -377,6 +389,7 @@
                 <th class="col-calc">1. EXPENDITURE</th>
                 <th class="col-calc">2. PROFIT</th>
                 <th class="col-calc">3. TOTAL (SELLING PRICE)</th>
+                <th class="col-calc" style="min-width: 190px;">Stock</th>
                 <th>Actions</th>
               </tr>
             </thead>
@@ -391,10 +404,10 @@
       <!-- SECTION 4: UPDATE STOCK                        -->
       <!-- ============================================== -->
       <section id="panelStockAvailability" style="display: none;">
-        <!-- Low Stock Alerts Box (Stock < 5) -->
+        <!-- Low Stock Alerts Box (Stock < 10) -->
         <div class="low-stock-alert-box" id="lowStockAlertSection">
           <div style="display: flex; align-items: center; gap: 0.5rem; font-weight: 800; color: #b45309; margin-bottom: 0.5rem;">
-            <span>⚠️</span> Low Stock Alert (Remaining below 5 portions):
+            <span>⚠️</span> Low Stock Alert (Remaining below 10 portions):
           </div>
           <div id="lowStockItemsList" style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
             <!-- Populated by JS: exact dish name and remaining quantity -->

@@ -539,7 +539,7 @@ class FoodCenterDB {
           profit: 0,
           stock: 20,
           dietary: 'Egg, Street Style',
-          image: '/images/food-placeholder.svg'
+          image: '/assets/egg-rice.jpg'
         },
         {
           name: 'Omelette',
@@ -582,6 +582,13 @@ class FoodCenterDB {
         insLog.run(res.lastInsertRowid, it.name, it.stock, it.stock);
       }
     }
+
+    // Ensure Egg Rice uses its dedicated photo even in existing databases
+    this.db.prepare(`
+      UPDATE menu_items
+      SET image_url = '/assets/egg-rice.jpg', updated_at = CURRENT_TIMESTAMP
+      WHERE LOWER(name) = 'egg rice' AND (image_url IS NULL OR image_url = '' OR image_url = '/images/food-placeholder.svg')
+    `).run();
   }
 
   getFoodCenterInfo() {
@@ -1375,13 +1382,15 @@ class FoodCenterDB {
       ORDER BY m.stock ASC, m.id ASC
     `).all();
 
-    const lowStock = items.filter(it => it.stock > 0 && it.stock <= 5);
+    const lowStock = items.filter(it => it.stock > 0 && it.stock < 10);
     const outOfStock = items.filter(it => it.stock === 0 || it.is_available === 0);
 
     return {
       totalItems: items.length,
+      lowStockThreshold: 10,
       lowStockCount: lowStock.length,
       outOfStockCount: outOfStock.length,
+      lowStockItems: lowStock,
       items
     };
   }
