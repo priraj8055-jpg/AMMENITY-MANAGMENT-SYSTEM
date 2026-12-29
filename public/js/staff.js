@@ -67,7 +67,10 @@
     pnlData: null,
     selectedPnlDate: new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' }), // YYYY-MM-DD
     logs: [],
-    selectedCancelOrderId: null
+    selectedCancelOrderId: null,
+    knownOrderIds: new Set(),
+    hasLoadedOrdersOnce: false,
+    orderPollTimer: null
   };
 
   const staffEls = {
@@ -220,6 +223,48 @@
     }
   }
 
+  function requestBrowserNotificationPermission() {
+    if (typeof Notification !== 'undefined' && Notification.permission === 'default') {
+      Notification.requestPermission().catch(() => {});
+    }
+  }
+
+  function notifyNewOrder(order) {
+    if (!order) return;
+    if (window.soundFx) window.soundFx.playChime();
+    const label = order.order_number ? `#${order.order_number}` : `Order #${order.id}`;
+    const itemSummary = Array.isArray(order.items) && order.items.length > 0
+      ? order.items.map(it => `${it.quantity}x ${it.item_name || it.name}`).join(', ')
+      : '';
+    const msg = `🔔 NEW ORDER: ${label} (${order.customer_name || 'Customer'}) - ₹${Math.round(Number(order.total) || 0)}`;
+    window.showToast(msg, 'success', 8000);
+
+    if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
+      try {
+        new Notification('🔔 New Food Order Received!', {
+          body: `${order.customer_name || 'Customer'} • ₹${Math.round(Number(order.total) || 0)}${itemSummary ? '\n' + itemSummary : ''}`,
+          tag: `order-${order.id}`
+        });
+      } catch (e) {}
+    }
+  }
+
+  function startOrderPolling() {
+    if (staffState.orderPollTimer) return;
+    staffState.orderPollTimer = setInterval(() => {
+      if (staffState.token) {
+        fetchOrders();
+      }
+    }, 10000);
+  }
+
+  function stopOrderPolling() {
+    if (staffState.orderPollTimer) {
+      clearInterval(staffState.orderPollTimer);
+      staffState.orderPollTimer = null;
+    }
+  }
+
   function renderStaffHeader() {
     if (staffState.user) {
       if (staffEls.staffUserDisplayName) staffEls.staffUserDisplayName.textContent = staffState.user.displayName || staffState.user.username;
@@ -268,8 +313,11 @@
 
         hideLoginModal();
         renderStaffHeader();
+        if (window.soundFx) window.soundFx.init();
+        requestBrowserNotificationPermission();
         window.showToast(`Welcome back, ${json.user.displayName}!`, 'success');
         loadStaffData();
+        startOrderPolling();
       } else {
         showStaffError(json.error || 'Invalid credentials');
       }
@@ -286,6 +334,7 @@
   }
 
   function logout(userInitiated = true) {
+    stopOrderPolling();
     staffState.token = null;
     staffState.user = null;
     localStorage.removeItem('fc_staff_token');
@@ -355,6 +404,21 @@
 
       const json = await res.json();
       staffState.orders = json.data || [];
+
+      if (!staffState.hasLoadedOrdersOnce) {
+        staffState.orders.forEach(o => staffState.knownOrderIds.add(o.id));
+        staffState.hasLoadedOrdersOnce = true;
+      } else {
+        for (const o of staffState.orders) {
+          if (!staffState.knownOrderIds.has(o.id)) {
+            staffState.knownOrderIds.add(o.id);
+            if (o.status === 'NEW') {
+              notifyNewOrder(o);
+            }
+          }
+        }
+      }
+
       renderOrders();
 
       const newOrders = staffState.orders.filter(o => o.status === 'NEW').length;
@@ -1393,8 +1457,10 @@
     if (!window.sseService) return;
 
     window.sseService.on('order:new', (data) => {
-      if (window.soundFx) window.soundFx.playChime();
-      window.showToast(`🔔 NEW ORDER: #${data.order.order_number} (${data.order.customer_name})`, 'success', 8000);
+      if (data && data.order && !staffState.knownOrderIds.has(data.order.id)) {
+        staffState.knownOrderIds.add(data.order.id);
+        notifyNewOrder(data.order);
+      }
       fetchOrders();
       fetchInventory();
       if (staffState.activeSubTab === 'profitLoss') fetchProfitReports();
@@ -1438,7 +1504,9 @@
         showLoginModal();
       } else {
         renderStaffHeader();
+        requestBrowserNotificationPermission();
         loadStaffData();
+        startOrderPolling();
       }
     }
   };

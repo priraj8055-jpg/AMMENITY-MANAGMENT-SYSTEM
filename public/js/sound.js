@@ -98,3 +98,10 @@ class SoundManager {
 }
 
 window.soundManager = new SoundManager();
+window.soundFx = {
+  init: () => window.soundManager.init(),
+  playChime: () => window.soundManager.playOrderAlert(),
+  playClick: () => window.soundManager.playClick(),
+  toggle: () => window.soundManager.toggle(),
+  isEnabled: () => window.soundManager.isEnabled()
+};

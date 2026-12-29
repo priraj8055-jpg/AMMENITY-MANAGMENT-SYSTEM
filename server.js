@@ -249,6 +249,11 @@ async function sendOrderSmsNotification(order) {
       // PUBLIC CUSTOMER API ENDPOINTS
       // -------------------------------------------------------------
 
+      // GET /health or /api/health - Health check for hosting providers
+      if ((pathname === '/health' || pathname === '/api/health') && method === 'GET') {
+        return sendJson(res, 200, { status: 'ok', timestamp: new Date().toISOString() });
+      }
+
       // GET /api/info - Food Center details & Live Kitchen Status
       if (pathname === '/api/info' && method === 'GET') {
         const info = db.getFoodCenterInfo();

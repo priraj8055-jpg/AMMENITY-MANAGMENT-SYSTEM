@@ -505,11 +505,15 @@
     }
   }
 
-  // Update header signout button if logged in
+  // Update header signout button if logged in (only visible in admin/staff view)
   async function checkAuthStatusHeader() {
+    if (state.activeView !== 'staff') {
+      if (els.btnHeaderSignOut) els.btnHeaderSignOut.style.display = 'none';
+      return;
+    }
     try {
       const res = await fetch('/api/auth/me');
-      if (res.status === 200) {
+      if (res.status === 200 && state.activeView === 'staff') {
         if (els.btnHeaderSignOut) els.btnHeaderSignOut.style.display = 'inline-flex';
       } else {
         if (els.btnHeaderSignOut) els.btnHeaderSignOut.style.display = 'none';
@@ -521,7 +525,7 @@
 
   function handleRouteHash() {
     const hash = window.location.hash;
-    if (hash === '#counter' || hash === '#staff' || hash === '#stock' || hash === '#update-stock') {
+    if (hash === '#counter' || hash === '#admin' || hash === '#staff' || hash === '#stock' || hash === '#update-stock') {
       switchView('staff');
       if ((hash === '#stock' || hash === '#update-stock') && window.staffApp && window.staffApp.switchSubTab) {
         window.staffApp.switchSubTab('stockAvailability');
@@ -542,15 +546,20 @@
     if (els.staffView) els.staffView.style.display = 'none';
 
     if (viewName === 'staff') {
-      if (els.tabStaff) els.tabStaff.classList.add('active');
+      if (els.tabStaff) {
+        els.tabStaff.style.display = 'inline-flex';
+        els.tabStaff.classList.add('active');
+      }
       if (els.staffView) els.staffView.style.display = 'block';
       window.location.hash = '#counter';
       if (window.staffApp && window.staffApp.onViewActive) {
         window.staffApp.onViewActive();
       }
     } else {
-      // Default to menu
+      // Customer menu: never show Counter Staff or Sign Out buttons
       if (els.tabMenu) els.tabMenu.classList.add('active');
+      if (els.tabStaff) els.tabStaff.style.display = 'none';
+      if (els.btnHeaderSignOut) els.btnHeaderSignOut.style.display = 'none';
       if (els.menuView) els.menuView.style.display = 'block';
       window.location.hash = '#order';
     }
