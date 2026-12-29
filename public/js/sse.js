@@ -79,3 +79,10 @@ class SSEClient {
 }
 
 window.sseClient = new SSEClient();
+window.sseService = window.sseClient;
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', () => window.sseClient.connect());
+} else {
+  window.sseClient.connect();
+}

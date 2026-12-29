@@ -611,27 +611,30 @@ class FoodCenterDB {
     return this.db.prepare('SELECT * FROM categories ORDER BY display_order ASC, id ASC').all();
   }
 
+  _parseItemSlots(it) {
+    if (!it) return it;
+    let parsedSlots = [];
+    try {
+      parsedSlots = typeof it.slots === 'string' ? JSON.parse(it.slots) : (Array.isArray(it.slots) ? it.slots : []);
+    } catch (e) {
+      parsedSlots = [it.category_slug || 'breakfast'];
+    }
+    if (!Array.isArray(parsedSlots) || parsedSlots.length === 0) {
+      parsedSlots = [it.category_slug || 'breakfast'];
+    }
+    return {
+      ...it,
+      slots: parsedSlots
+    };
+  }
+
   getMenuItems(slotOrCat = null) {
     let items = this.db.prepare(`
       SELECT m.*, c.name as category_name, c.slug as category_slug
       FROM menu_items m
       JOIN categories c ON m.category_id = c.id
       ORDER BY m.id ASC
-    `).all();
-
-    // Map slots if string
-    items = items.map(it => {
-      let parsedSlots = [];
-      try {
-        parsedSlots = typeof it.slots === 'string' ? JSON.parse(it.slots) : (it.slots || []);
-      } catch (e) {
-        parsedSlots = [it.category_slug];
-      }
-      return {
-        ...it,
-        slots: parsedSlots
-      };
-    });
+    `).all().map(it => this._parseItemSlots(it));
 
     if (slotOrCat) {
       const target = String(slotOrCat).toLowerCase();
@@ -1380,7 +1383,7 @@ class FoodCenterDB {
       FROM menu_items m
       JOIN categories c ON m.category_id = c.id
       ORDER BY m.stock ASC, m.id ASC
-    `).all();
+    `).all().map(it => this._parseItemSlots(it));
 
     const lowStock = items.filter(it => it.stock > 0 && it.stock < 10);
     const outOfStock = items.filter(it => it.stock === 0 || it.is_available === 0);

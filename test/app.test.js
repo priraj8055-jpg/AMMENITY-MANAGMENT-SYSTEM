@@ -873,4 +873,52 @@ test('South Indian Menu Ordering System - Test Suite', async (t) => {
     // Restore original stock
     db.updateItemStock(eggRice.id, { stock: origStock, is_available: 1 });
   });
+
+  await t.test('22. Inventory API parses slots as arrays & counter staff can update any stock level anytime', async () => {
+    const loginRes = await dispatchRequest(app.server, {
+      path: '/api/auth/login',
+      method: 'POST',
+      body: { username: 'staff', password: 'counter123' }
+    });
+    assert.equal(loginRes.statusCode, 200);
+    const token = loginRes.data.token;
+
+    const invRes = await dispatchRequest(app.server, {
+      path: '/api/staff/inventory',
+      method: 'GET',
+      headers: { authorization: `Bearer ${token}` }
+    });
+    assert.equal(invRes.statusCode, 200);
+    const items = invRes.data.data.items;
+    assert.ok(items.length > 0, 'Inventory should return all menu items');
+    for (const item of items) {
+      assert.ok(Array.isArray(item.slots), `Item "${item.name}" slots must be a parsed array`);
+    }
+
+    // Pick an item with stock >= 10 (or set it to 25 first) and verify counter staff can update it anytime
+    const target = items[0];
+    const origStock = target.stock;
+
+    const setHigh = await dispatchRequest(app.server, {
+      path: `/api/staff/inventory/${target.id}`,
+      method: 'PATCH',
+      headers: { authorization: `Bearer ${token}` },
+      body: { stock: 25, is_available: 1 }
+    });
+    assert.equal(setHigh.statusCode, 200);
+    assert.equal(setHigh.data.data.stock, 25);
+
+    // Update from 25 -> 60 (above threshold, anytime update)
+    const setHigher = await dispatchRequest(app.server, {
+      path: `/api/staff/inventory/${target.id}`,
+      method: 'PATCH',
+      headers: { authorization: `Bearer ${token}` },
+      body: { stock: 60, is_available: 1 }
+    });
+    assert.equal(setHigher.statusCode, 200);
+    assert.equal(setHigher.data.data.stock, 60);
+
+    // Restore original stock
+    db.updateItemStock(target.id, { stock: origStock, is_available: origStock > 0 ? 1 : 0 });
+  });
 });

@@ -29,9 +29,32 @@
     return { dateFormatted, timeFormatted, full: `${dateFormatted} at ${timeFormatted}` };
   }
 
+  function formatSlots(item) {
+    if (Array.isArray(item.slots) && item.slots.length > 0) {
+      return item.slots.join(', ');
+    }
+    if (typeof item.slots === 'string' && item.slots.trim()) {
+      try {
+        const parsed = JSON.parse(item.slots);
+        if (Array.isArray(parsed) && parsed.length > 0) return parsed.join(', ');
+      } catch (e) {
+        return item.slots;
+      }
+    }
+    return item.category_slug || 'breakfast';
+  }
+
+  function safeParseUser() {
+    try {
+      return JSON.parse(localStorage.getItem('fc_staff_user') || 'null');
+    } catch (e) {
+      return null;
+    }
+  }
+
   const staffState = {
     token: localStorage.getItem('fc_staff_token') || null,
-    user: JSON.parse(localStorage.getItem('fc_staff_user') || 'null'),
+    user: safeParseUser(),
     activeSubTab: 'orders', // 'orders', 'addDish', 'priceSettings', 'stockAvailability', 'outOfStock', 'profitLoss', 'logs'
     orderFilterStatus: 'ALL',
     orderSearchQuery: '',
@@ -655,7 +678,7 @@
       const prof = item.profit || 0;
       const total = item.price !== null ? item.price : (exp + prof);
       const isPending = item.price === null || item.price === undefined;
-      const slotsStr = (item.slots || [item.category_slug || 'breakfast']).join(', ');
+      const slotsStr = formatSlots(item);
       const stockVal = Number(item.stock) || 0;
       const stockAlertText = stockVal === 0
         ? '<span style="color: #dc2626; font-weight: 700;">Out of stock (0)</span>'
@@ -750,6 +773,7 @@
         headers: getAuthHeaders(),
         body: JSON.stringify({ expenditure, profit, price })
       });
+      if (res.status === 401) { logout(); return; }
       const json = await res.json();
       if (res.status === 200 && json.success) {
         window.showToast(`Saved price for "${json.data.name}": ₹${price} (Expenditure: ₹${expenditure}, Profit: ₹${profit})`, 'success');
@@ -773,6 +797,7 @@
         method: 'DELETE',
         headers: getAuthHeaders()
       });
+      if (res.status === 401) { logout(); return; }
       const json = await res.json();
       if (res.status === 200 && json.success) {
         window.showToast(`"${dishName}" removed successfully`, 'success');
@@ -818,9 +843,9 @@
         staffEls.staffGlobalLowStockList.innerHTML = lowItems.map(it => {
           const isZero = Number(it.stock) <= 0;
           return `
-            <span class="low-stock-pill" style="${isZero ? 'background:#fee2e2;color:#b91c1c;border-color:#fca5a5;' : ''}">
+            <button type="button" class="low-stock-pill" onclick="window.staffApp.focusStockItem(${it.id})" style="cursor: pointer; ${isZero ? 'background:#fee2e2;color:#b91c1c;border-color:#fca5a5;' : ''}" title="Click to update stock for ${it.name}">
               ${isZero ? '🚫' : '⚠️'} <strong>${it.name}</strong> – ${isZero ? 'Out of Stock (0)' : `${it.stock} left`}
-            </span>
+            </button>
           `;
         }).join('');
       }
@@ -851,9 +876,9 @@
         staffEls.lowStockItemsList.innerHTML = `<span style="font-size: 0.85rem; color: #047857;">✓ All stock levels are sufficient (no items below 10).</span>`;
       } else {
         staffEls.lowStockItemsList.innerHTML = lowStockItems.map(it => `
-          <span class="low-stock-pill">
+          <button type="button" class="low-stock-pill" onclick="window.staffApp.focusStockItem(${it.id})" style="cursor: pointer;" title="Click to update stock for ${it.name}">
             ⚠️ <strong>${it.name}</strong> – ${it.stock} available
-          </span>
+          </button>
         `).join('');
       }
     }
@@ -884,7 +909,7 @@
         statusBadge = `<span class="stock-tag in-stock">Good (${item.stock})</span>`;
       }
 
-      const slotsStr = (item.slots || [item.category_slug || 'breakfast']).join(', ');
+      const slotsStr = formatSlots(item);
 
       return `
         <tr>
@@ -899,7 +924,7 @@
             <div class="stock-adjust-group">
               <button class="quick-adj-btn" onclick="window.staffApp.adjustStock(${item.id}, -5)">-5</button>
               <button class="quick-adj-btn" onclick="window.staffApp.adjustStock(${item.id}, -1)">-1</button>
-              <input type="number" class="stock-num-input" id="stock-input-${item.id}" value="${item.stock}" min="0" onchange="window.staffApp.setStockDirect(${item.id}, this.value)" onkeydown="if(event.key==='Enter')window.staffApp.saveItemStock(${item.id})">
+              <input type="number" class="stock-num-input" id="stock-input-${item.id}" value="${item.stock}" min="0" step="1" aria-label="Stock for ${item.name}" onkeydown="if(event.key==='Enter'){event.preventDefault();window.staffApp.saveItemStock(${item.id});}">
               <button class="quick-adj-btn" onclick="window.staffApp.adjustStock(${item.id}, 1)">+1</button>
               <button class="quick-adj-btn" onclick="window.staffApp.adjustStock(${item.id}, 5)">+5</button>
               <button class="nav-tab-btn" onclick="window.staffApp.saveItemStock(${item.id})" style="padding: 0.25rem 0.5rem; font-size: 0.75rem; background: var(--primary); color: white;" title="Save stock changes">Save</button>
@@ -957,9 +982,40 @@
     `).join('');
   }
 
+  function findItemInCache(itemId) {
+    if (staffState.inventory && Array.isArray(staffState.inventory.items)) {
+      const invItem = staffState.inventory.items.find(it => it.id === itemId);
+      if (invItem) return invItem;
+    }
+    if (Array.isArray(staffState.menuItems)) {
+      return staffState.menuItems.find(it => it.id === itemId) || null;
+    }
+    return null;
+  }
+
+  function openAllStock() {
+    staffState.stockSearchQuery = '';
+    if (staffEls.stockSearchInput) staffEls.stockSearchInput.value = '';
+    switchSubTab('stockAvailability');
+  }
+
+  function focusStockItem(itemId) {
+    openAllStock();
+    setTimeout(() => {
+      const input = document.getElementById(`stock-input-${itemId}`);
+      if (input) {
+        input.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        input.focus();
+        input.select();
+      }
+    }, 120);
+  }
+
   async function adjustStock(itemId, delta) {
     const input = document.getElementById(`stock-input-${itemId}`);
-    const currentVal = input ? parseInt(input.value, 10) : 0;
+    const cached = findItemInCache(itemId);
+    const parsedInput = input ? parseInt(input.value, 10) : NaN;
+    const currentVal = Number.isFinite(parsedInput) ? parsedInput : (cached ? Number(cached.stock) || 0 : 0);
     const newVal = Math.max(0, currentVal + delta);
     if (input) input.value = newVal;
     await updateItemStockOnServer(itemId, { stock: newVal, is_available: newVal > 0 ? 1 : 0 });
@@ -967,7 +1023,9 @@
 
   async function adjustPriceStock(itemId, delta) {
     const input = document.getElementById(`price-stock-input-${itemId}`);
-    const currentVal = input ? parseInt(input.value, 10) || 0 : 0;
+    const cached = findItemInCache(itemId);
+    const parsedInput = input ? parseInt(input.value, 10) : NaN;
+    const currentVal = Number.isFinite(parsedInput) ? parsedInput : (cached ? Number(cached.stock) || 0 : 0);
     const newVal = Math.max(0, currentVal + delta);
     if (input) input.value = newVal;
     await updateItemStockOnServer(itemId, { stock: newVal, is_available: newVal > 0 ? 1 : 0 });
@@ -976,7 +1034,7 @@
   async function savePriceRowStock(itemId) {
     const input = document.getElementById(`price-stock-input-${itemId}`);
     const parsed = parseInt(input ? input.value : '', 10);
-    if (isNaN(parsed) || parsed < 0) {
+    if (!Number.isFinite(parsed) || parsed < 0) {
       window.showToast('Please enter a valid non-negative stock quantity', 'error');
       return;
     }
@@ -985,15 +1043,25 @@
 
   async function saveItemStock(itemId) {
     const input = document.getElementById(`stock-input-${itemId}`);
-    const num = Math.max(0, parseInt(input ? input.value : 0, 10) || 0);
-    await updateItemStockOnServer(itemId, { stock: num, is_available: num > 0 ? 1 : 0 });
+    const parsed = parseInt(input ? input.value : '', 10);
+    if (!Number.isFinite(parsed) || parsed < 0) {
+      window.showToast('Please enter a valid non-negative stock quantity', 'error');
+      renderStockAvailability();
+      return;
+    }
+    await updateItemStockOnServer(itemId, { stock: parsed, is_available: parsed > 0 ? 1 : 0 });
   }
 
   async function setStockDirect(itemId, val) {
-    const num = Math.max(0, parseInt(val, 10) || 0);
+    const parsed = parseInt(val, 10);
+    if (!Number.isFinite(parsed) || parsed < 0) {
+      window.showToast('Please enter a valid non-negative stock quantity', 'error');
+      renderStockAvailability();
+      return;
+    }
     const input = document.getElementById(`stock-input-${itemId}`);
-    if (input) input.value = num;
-    await updateItemStockOnServer(itemId, { stock: num, is_available: num > 0 ? 1 : 0 });
+    if (input) input.value = parsed;
+    await updateItemStockOnServer(itemId, { stock: parsed, is_available: parsed > 0 ? 1 : 0 });
   }
 
   async function toggleAvailability(itemId, newAvail) {
@@ -1362,6 +1430,8 @@
     saveItemPrice,
     deleteDishPrompt,
     switchSubTab,
+    openAllStock,
+    focusStockItem,
     logout,
     onViewActive: () => {
       if (!staffState.token) {
