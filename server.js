@@ -526,6 +526,14 @@ async function sendOrderSmsNotification(order) {
           }
         }
 
+        if (body.payment_confirmed !== true) {
+          return sendJson(res, 400, {
+            success: false,
+            code: 'PAYMENT_REQUIRED',
+            error: 'Payment confirmation is compulsory before placing an order.'
+          });
+        }
+
         try {
           body.payment_status = 'Customer confirmed payment';
           const order = db.placeOrder(body);

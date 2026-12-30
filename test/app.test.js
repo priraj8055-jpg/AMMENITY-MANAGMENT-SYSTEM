@@ -138,6 +138,7 @@ test('South Indian Menu Ordering System - Test Suite', async (t) => {
       customer_name: 'Anand Kumar',
       customer_phone: '9003884444',
       notes: 'Extra coconut chutney please',
+      payment_confirmed: true,
       items: [
         { id: 1, quantity: 2 } // 2x Plain Idli (₹40 * 2 = ₹80)
       ]
@@ -182,6 +183,7 @@ test('South Indian Menu Ordering System - Test Suite', async (t) => {
       body: {
         customer_name: 'Over Order Buyer',
         customer_phone: '9876543210',
+        payment_confirmed: true,
         items: [{ id: 2, quantity: excessiveQuantity }]
       }
     });
@@ -208,6 +210,7 @@ test('South Indian Menu Ordering System - Test Suite', async (t) => {
       body: {
         customer_name: 'Test Customer',
         customer_phone: '9003884444',
+        payment_confirmed: true,
         items: [{ id: 4, quantity: 1 }]
       }
     });
@@ -226,12 +229,12 @@ test('South Indian Menu Ordering System - Test Suite', async (t) => {
       dispatchRequest(app.server, {
         path: '/api/orders',
         method: 'POST',
-        body: { customer_name: 'Customer A', customer_phone: '9000000001', items: [{ id: 3, quantity: 1 }] }
+        body: { customer_name: 'Customer A', customer_phone: '9000000001', payment_confirmed: true, items: [{ id: 3, quantity: 1 }] }
       }),
       dispatchRequest(app.server, {
         path: '/api/orders',
         method: 'POST',
-        body: { customer_name: 'Customer B', customer_phone: '9000000002', items: [{ id: 3, quantity: 1 }] }
+        body: { customer_name: 'Customer B', customer_phone: '9000000002', payment_confirmed: true, items: [{ id: 3, quantity: 1 }] }
       })
     ]);
 
@@ -289,6 +292,7 @@ test('South Indian Menu Ordering System - Test Suite', async (t) => {
       body: {
         customer_name: 'Priya Sundaram',
         customer_phone: '9443322110',
+        payment_confirmed: true,
         items: [{ id: 5, quantity: 2 }]
       }
     });
@@ -333,6 +337,7 @@ test('South Indian Menu Ordering System - Test Suite', async (t) => {
       body: {
         customer_name: 'Karthik Raja',
         customer_phone: '9443322111',
+        payment_confirmed: true,
         items: [{ id: 5, quantity: 1 }]
       }
     });
@@ -450,6 +455,7 @@ test('South Indian Menu Ordering System - Test Suite', async (t) => {
         customer_name: 'Priya Raman',
         customer_phone: '9840123456',
         notes: 'Less spicy',
+        payment_confirmed: true,
         items: [{ id: 1, quantity: 1 }] // 1x Plain Idli
       }
     });
@@ -466,6 +472,7 @@ test('South Indian Menu Ordering System - Test Suite', async (t) => {
         customer_name: 'Priya Raman',
         customer_phone: '9840123456',
         notes: 'Cold curd rice please',
+        payment_confirmed: true,
         items: [{ id: 6, quantity: 2 }] // 2x Curd Rice (item id 6)
       }
     });
@@ -521,6 +528,7 @@ test('South Indian Menu Ordering System - Test Suite', async (t) => {
       body: {
         customer_name: 'Short Phone',
         customer_phone: '984012345',
+        payment_confirmed: true,
         items: [{ id: 1, quantity: 1 }]
       }
     });
@@ -534,6 +542,7 @@ test('South Indian Menu Ordering System - Test Suite', async (t) => {
       body: {
         customer_name: 'Long Phone',
         customer_phone: '98401234567',
+        payment_confirmed: true,
         items: [{ id: 1, quantity: 1 }]
       }
     });
@@ -551,6 +560,7 @@ test('South Indian Menu Ordering System - Test Suite', async (t) => {
       body: {
         customer_name: 'Direct Buyer',
         customer_phone: testPhone,
+        payment_confirmed: true,
         items: [{ id: 1, quantity: 1 }]
       }
     });
@@ -630,6 +640,7 @@ test('South Indian Menu Ordering System - Test Suite', async (t) => {
       body: {
         customer_name: 'Editable Order Buyer',
         customer_phone: '9840998877',
+        payment_confirmed: true,
         items: [{ id: 1, quantity: 1 }] // 1x Plain Idli (₹40)
       }
     });
@@ -681,6 +692,7 @@ test('South Indian Menu Ordering System - Test Suite', async (t) => {
         body: {
           customer_name: `Concurrent User ${i + 1}`,
           customer_phone: `910000${String(i + 1).padStart(4, '0')}`,
+          payment_confirmed: true,
           items: [{ id: 1, quantity: 1 }]
         }
       });
@@ -993,5 +1005,25 @@ test('South Indian Menu Ordering System - Test Suite', async (t) => {
       staffOrdersRes.data.data.some(o => o.id === createdOrderId && o.status === 'NEW'),
       'Order placed on users/ must appear in admin /api/staff/orders'
     );
+  });
+
+  await t.test('24. Compulsory money payment confirmation is enforced on API and HTML', async () => {
+    const unpaidRes = await dispatchRequest(app.server, {
+      path: '/api/orders',
+      method: 'POST',
+      body: {
+        customer_name: 'Unpaid Test',
+        customer_phone: '9876543210',
+        items: [{ id: 1, quantity: 1 }]
+      }
+    });
+    assert.equal(unpaidRes.statusCode, 400);
+    assert.equal(unpaidRes.data.code, 'PAYMENT_REQUIRED');
+
+    const fsMod = require('node:fs');
+    const publicHtml = fsMod.readFileSync('public/index.html', 'utf8');
+    const usersHtml = fsMod.readFileSync('USERS/index.html', 'utf8');
+    assert.ok(publicHtml.includes('id="paymentConfirmedCheckbox"'), 'public/index.html must include compulsory payment checkbox');
+    assert.ok(usersHtml.includes('id="paymentConfirmedCheckbox"'), 'USERS/index.html must include compulsory payment checkbox');
   });
 });

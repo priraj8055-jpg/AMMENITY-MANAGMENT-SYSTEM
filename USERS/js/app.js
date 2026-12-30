@@ -49,6 +49,8 @@
     cartSubtotal: document.getElementById('cartSubtotal'),
     cartTotal: document.getElementById('cartTotal'),
     checkoutBtn: document.getElementById('checkoutBtn'),
+    paymentConfirmedCheckbox: document.getElementById('paymentConfirmedCheckbox'),
+    upiStatusBadge: document.getElementById('upiStatusBadge'),
     custName: document.getElementById('custName'),
     custPhone: document.getElementById('custPhone'),
     orderNotes: document.getElementById('orderNotes'),
@@ -934,13 +936,32 @@
 
     if (els.cartSubtotal) els.cartSubtotal.textContent = formatCurrency(subtotal);
     if (els.cartTotal) els.cartTotal.textContent = formatCurrency(subtotal);
-    if (els.checkoutBtn) {
-      els.checkoutBtn.disabled = false;
-      els.checkoutBtn.innerHTML = state.otpSent ? '<span>Verify OTP & Place Order →</span>' : '<span>I have paid</span>';
-    }
+    syncCheckoutButtonState();
 
     // Refresh dynamic UPI payment QR and mobile app deep link
     updateUpiPaymentInfo(subtotal);
+  }
+
+  function syncCheckoutButtonState() {
+    const hasItems = state.cart.length > 0;
+    const isPaidConfirmed = els.paymentConfirmedCheckbox ? els.paymentConfirmedCheckbox.checked : true;
+    if (els.upiStatusBadge) {
+      if (isPaidConfirmed && hasItems) {
+        els.upiStatusBadge.textContent = 'Payment Confirmed ✓';
+        els.upiStatusBadge.style.background = '#dcfce7';
+        els.upiStatusBadge.style.color = '#15803d';
+        els.upiStatusBadge.style.borderColor = '#86efac';
+      } else {
+        els.upiStatusBadge.textContent = 'Payment Pending';
+        els.upiStatusBadge.style.background = '#fef3c7';
+        els.upiStatusBadge.style.color = '#92400e';
+        els.upiStatusBadge.style.borderColor = '#fde68a';
+      }
+    }
+    if (els.checkoutBtn) {
+      els.checkoutBtn.disabled = !hasItems || !isPaidConfirmed;
+      els.checkoutBtn.innerHTML = state.otpSent ? '<span>Verify OTP & Place Order →</span>' : '<span>I have paid</span>';
+    }
   }
 
   // Update UPI Payment Details with exact bill amount in INR
@@ -1049,6 +1070,12 @@
       if (els.phoneErrorMsg) els.phoneErrorMsg.style.display = 'none';
     }
 
+    if (els.paymentConfirmedCheckbox && !els.paymentConfirmedCheckbox.checked) {
+      showToast('Payment is compulsory! Please pay and tick "I confirm I have paid" before placing your order.', 'error');
+      els.paymentConfirmedCheckbox.focus();
+      return;
+    }
+
     // Direct checkout & order placement (OTP verification removed for this phase)
     state.checkoutInProgress = true;
     if (els.checkoutBtn) {
@@ -1072,11 +1099,12 @@
         return;
       }
 
-      // 2. Direct order placement
+      // 2. Direct order placement (with compulsory payment confirmation)
       const payload = {
         customer_name,
         customer_phone: cleanPhone,
         notes,
+        payment_confirmed: true,
         items: state.cart.map(c => ({ id: c.id, quantity: c.quantity }))
       };
 
@@ -1096,6 +1124,8 @@
         if (els.custName) els.custName.value = '';
         if (els.custPhone) els.custPhone.value = '';
         if (els.orderNotes) els.orderNotes.value = '';
+        if (els.paymentConfirmedCheckbox) els.paymentConfirmedCheckbox.checked = false;
+        syncCheckoutButtonState();
 
         updateUpiPaymentInfo(0);
 
@@ -1432,6 +1462,11 @@
     // Checkout form submit
     const form = document.getElementById('checkoutForm');
     if (form) form.addEventListener('submit', handleCheckout);
+
+    // Compulsory payment confirmation checkbox
+    if (els.paymentConfirmedCheckbox) {
+      els.paymentConfirmedCheckbox.addEventListener('change', syncCheckoutButtonState);
+    }
 
     // Resend OTP button
     if (els.btnResendOtp) {

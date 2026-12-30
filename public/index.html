@@ -661,8 +661,12 @@
             </div>
 
             <div style="margin-top: 0.85rem; padding-top: 0.75rem; border-top: 1px dashed #cbd5e1;">
-              <div style="font-size: 0.75rem; color: #475569; line-height: 1.4;">
-                After paying in your UPI app, tap <strong>“I have paid”</strong> below to confirm and place your order.
+              <label for="paymentConfirmedCheckbox" style="display: flex; align-items: flex-start; gap: 0.55rem; cursor: pointer; font-size: 0.82rem; font-weight: 700; color: #0f172a; line-height: 1.4;">
+                <input type="checkbox" id="paymentConfirmedCheckbox" required style="margin-top: 0.2rem; width: 17px; height: 17px; accent-color: #047857; cursor: pointer;">
+                <span>I confirm I have paid the exact bill amount via UPI (or Cash at Counter) <span style="color: #dc2626;">*</span></span>
+              </label>
+              <div style="font-size: 0.74rem; color: #64748b; margin-top: 0.3rem; padding-left: 1.55rem;">
+                Compulsory: Order cannot be placed without confirming payment.
               </div>
             </div>
           </div>
