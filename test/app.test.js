@@ -921,4 +921,49 @@ test('South Indian Menu Ordering System - Test Suite', async (t) => {
     // Restore original stock
     db.updateItemStock(target.id, { stock: origStock, is_available: origStock > 0 ? 1 : 0 });
   });
+
+  await t.test('23. Separated users/ & admin/ frontends + order sync from users to admin', async () => {
+    const userHtmlRes = await dispatchRequest(app.server, { path: '/' });
+    assert.equal(userHtmlRes.statusCode, 200);
+    assert.ok(!userHtmlRes.data.includes('id="tabStaff"'), 'users/index.html must not expose Counter Staff button');
+    assert.ok(!userHtmlRes.data.includes('id="staffLoginModal"'), 'users/index.html must not include staffLoginModal');
+    assert.ok(!userHtmlRes.data.includes('staff.js'), 'users/index.html must not load staff.js');
+
+    const adminHtmlRes = await dispatchRequest(app.server, { path: '/admin' });
+    assert.equal(adminHtmlRes.statusCode, 200);
+    assert.ok(adminHtmlRes.data.includes('id="staffView"'), 'admin/index.html must include staffView');
+    assert.ok(adminHtmlRes.data.includes('/admin/js/staff.js'), 'admin/index.html must load /admin/js/staff.js');
+
+    // Place order as customer (users frontend) and verify it appears in admin orders API
+    const orderRes = await dispatchRequest(app.server, {
+      path: '/api/orders',
+      method: 'POST',
+      body: {
+        customer_name: 'Netlify Test User',
+        customer_phone: '9876543210',
+        items: [{ id: 1, quantity: 1 }],
+        payment_confirmed: true
+      }
+    });
+    assert.equal(orderRes.statusCode, 201);
+    const createdOrderId = orderRes.data.data.id;
+
+    const loginRes = await dispatchRequest(app.server, {
+      path: '/api/auth/login',
+      method: 'POST',
+      body: { username: 'staff', password: 'counter123' }
+    });
+    assert.equal(loginRes.statusCode, 200);
+
+    const staffOrdersRes = await dispatchRequest(app.server, {
+      path: '/api/staff/orders',
+      method: 'GET',
+      headers: { authorization: `Bearer ${loginRes.data.token}` }
+    });
+    assert.equal(staffOrdersRes.statusCode, 200);
+    assert.ok(
+      staffOrdersRes.data.data.some(o => o.id === createdOrderId && o.status === 'NEW'),
+      'Order placed on users/ must appear in admin /api/staff/orders'
+    );
+  });
 });

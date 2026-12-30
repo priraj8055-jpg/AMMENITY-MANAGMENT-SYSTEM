@@ -34,7 +34,9 @@ if (fs.existsSync(envPath)) {
 }
 
 const PORT = parseInt(process.env.PORT, 10) || 3000;
-const PUBLIC_DIR = path.join(__dirname, 'public');
+const USERS_DIR = path.join(__dirname, 'users');
+const ADMIN_DIR = path.join(__dirname, 'admin');
+const PUBLIC_DIR = fs.existsSync(USERS_DIR) ? USERS_DIR : path.join(__dirname, 'public');
 
 // MIME types for static assets
 const MIME_TYPES = {
@@ -167,21 +169,29 @@ async function sendOrderSmsNotification(order) {
     return verifySessionToken(token);
   }
 
-  // Static file handler
+  // Static file handler (serves users/ at root and admin/ at /admin)
   function serveStatic(req, res, pathname) {
-    let safePath = pathname === '/' ? '/index.html' : pathname;
+    let baseDir = PUBLIC_DIR;
+    let relPath = pathname;
+
+    if ((pathname === '/admin' || pathname.startsWith('/admin/')) && fs.existsSync(ADMIN_DIR)) {
+      baseDir = ADMIN_DIR;
+      relPath = pathname === '/admin' || pathname === '/admin/' ? '/index.html' : pathname.slice('/admin'.length);
+    }
+
+    let safePath = relPath === '/' ? '/index.html' : relPath;
     try { safePath = decodeURIComponent(safePath); } catch (e) {}
     safePath = path.normalize(safePath).replace(/^(\.\.[\/\\])+/, '');
-    const filePath = path.join(PUBLIC_DIR, safePath);
+    const filePath = path.join(baseDir, safePath);
 
-    if (!filePath.startsWith(PUBLIC_DIR)) {
+    if (!filePath.startsWith(baseDir)) {
       sendJson(res, 403, { error: 'Forbidden' });
       return;
     }
 
     fs.stat(filePath, (err, stats) => {
       if (err || !stats.isFile()) {
-        const indexPath = path.join(PUBLIC_DIR, 'index.html');
+        const indexPath = path.join(baseDir, 'index.html');
         fs.readFile(indexPath, (fallbackErr, content) => {
           if (fallbackErr) {
             res.writeHead(404, { 'Content-Type': 'text/plain' });
@@ -777,9 +787,12 @@ async function sendOrderSmsNotification(order) {
           const ext = extMatch ? `.${extMatch[1].replace('jpeg', 'jpg')}` : '.jpg';
           const cleanName = (filename || 'dish-upload').toLowerCase().replace(/[^a-z0-9\-]/g, '-').slice(0, 30);
           const finalFilename = `upload-${Date.now()}-${cleanName}${ext}`;
+          const imgBuf = Buffer.from(base64Data, 'base64');
           const targetPath = path.join(PUBLIC_DIR, 'assets', finalFilename);
-
-          fs.writeFileSync(targetPath, Buffer.from(base64Data, 'base64'));
+          fs.writeFileSync(targetPath, imgBuf);
+          if (fs.existsSync(path.join(ADMIN_DIR, 'assets'))) {
+            fs.writeFileSync(path.join(ADMIN_DIR, 'assets', finalFilename), imgBuf);
+          }
 
           return sendJson(res, 201, {
             success: true,
