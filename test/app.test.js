@@ -3,8 +3,35 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { Readable, Writable } = require('node:stream');
 const { EventEmitter } = require('node:events');
-const { createServer } = require('../server');
+const { createServer, getKitchenStatus } = require('../server');
 const FoodCenterDB = require('../db');
+
+test('Kitchen hours use India time at opening and closing boundaries', () => {
+  for (const [time, expected] of [
+    ['07:59:00', false], ['08:00:00', true], ['09:17:00', true],
+    ['20:59:00', true], ['21:00:00', false], ['21:01:00', false]
+  ]) {
+    assert.equal(getKitchenStatus(new Date('2026-12-30T' + time + '+05:30')).isOpen, expected, time);
+  }
+});
+
+test('Public event stream never includes order details', () => {
+  const app = createServer(new FoodCenterDB(':memory:'));
+  const req = new EventEmitter();
+  req.url = '/api/events'; req.method = 'GET'; req.headers = { host: 'localhost' };
+  const writes = [];
+  const res = { writeHead() {}, write(chunk) { writes.push(chunk); } };
+  try {
+    app.server.emit('request', req, res);
+    app.broadcast('order:new', { order: { customer_phone: 'private' } });
+    app.broadcast('order:status', { order: { customer_name: 'private' } });
+    assert.ok(!writes.join('').includes('private'));
+    assert.ok(writes.join('').includes('"changed":true'));
+  } finally {
+    req.emit('close');
+    app.close();
+  }
+});
 
 // In-memory HTTP request dispatcher that triggers the server's request listener directly
 function dispatchRequest(serverInstance, { path, method = 'GET', headers = {}, body = null }) {
@@ -922,17 +949,18 @@ test('South Indian Menu Ordering System - Test Suite', async (t) => {
     db.updateItemStock(target.id, { stock: origStock, is_available: origStock > 0 ? 1 : 0 });
   });
 
-  await t.test('23. Separated users/ & admin/ frontends + order sync from users to admin', async () => {
+  await t.test('23. Combined counter portal and authenticated order sync', async () => {
     const userHtmlRes = await dispatchRequest(app.server, { path: '/' });
     assert.equal(userHtmlRes.statusCode, 200);
-    assert.ok(!userHtmlRes.data.includes('id="tabStaff"'), 'users/index.html must not expose Counter Staff button');
-    assert.ok(!userHtmlRes.data.includes('id="staffLoginModal"'), 'users/index.html must not include staffLoginModal');
-    assert.ok(!userHtmlRes.data.includes('staff.js'), 'users/index.html must not load staff.js');
+    assert.ok(userHtmlRes.data.includes('id="tabStaff"'));
+    assert.ok(userHtmlRes.data.includes('id="staffLoginModal"'));
+    assert.ok(userHtmlRes.data.includes('/js/staff.js'));
 
     const adminHtmlRes = await dispatchRequest(app.server, { path: '/admin' });
-    assert.equal(adminHtmlRes.statusCode, 200);
-    assert.ok(adminHtmlRes.data.includes('id="staffView"'), 'admin/index.html must include staffView');
-    assert.ok(adminHtmlRes.data.includes('/admin/js/staff.js'), 'admin/index.html must load /admin/js/staff.js');
+    assert.equal(adminHtmlRes.statusCode, 302);
+    assert.equal(adminHtmlRes.headers.Location, '/#counter');
+    const unauthenticated = await dispatchRequest(app.server, { path: '/api/staff/orders' });
+    assert.equal(unauthenticated.statusCode, 401);
 
     // Place order as customer (users frontend) and verify it appears in admin orders API
     const orderRes = await dispatchRequest(app.server, {

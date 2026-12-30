@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" width="100%" height="100%">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fef3c7" />
+      <stop offset="100%" stop-color="#fde68a" />
+    </linearGradient>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="4" stdDeviation="4" flood-opacity="0.15" />
+    </filter>
+  </defs>
+  <rect width="100%" height="100%" fill="url(#bg)" />
+  <!-- Banana Leaf / Plate Base -->
+  <ellipse cx="200" cy="135" rx="155" ry="95" fill="#15803d" opacity="0.9" />
+  <ellipse cx="200" cy="135" rx="145" ry="85" fill="#16a34a" />
+  <line x1="55" y1="135" x2="345" y2="135" stroke="#14532d" stroke-width="2" opacity="0.4" />
+  <path d="M100 85 L140 135 M180 65 L210 135 M260 70 L275 135 M120 185 L150 135 M200 205 L220 135 M280 195 L290 135" stroke="#14532d" stroke-width="1.5" opacity="0.3" />
+  
+  <!-- Dish Content -->
+  
+    <!-- Chutney & Ghee Katoris -->
+    <circle cx="95" cy="95" r="24" fill="#f8fafc" filter="url(#shadow)" />
+    <circle cx="305" cy="95" r="24" fill="#ea580c" filter="url(#shadow)" />
+    <!-- Traditional Thick Steamed Idlis with Visible Whole Peppercorns -->
+    <ellipse cx="160" cy="142" rx="44" ry="34" fill="#fefce8" filter="url(#shadow)" />
+    <ellipse cx="160" cy="139" rx="40" ry="30" fill="#fef9c3" />
+    <!-- Whole Black Peppercorns -->
+    <circle cx="145" cy="132" r="3.5" fill="#0f172a" /><circle cx="170" cy="138" r="3.5" fill="#0f172a" /><circle cx="155" cy="150" r="3" fill="#0f172a" />
+    <!-- Cumin and Curry leaf bits -->
+    <line x1="148" y1="140" x2="154" y2="142" stroke="#78350f" stroke-width="2" />
+    <path d="M162 145 Q168 142 165 148" stroke="#166534" stroke-width="2" fill="none" />
+
+    <ellipse cx="240" cy="142" rx="44" ry="34" fill="#fefce8" filter="url(#shadow)" />
+    <ellipse cx="240" cy="139" rx="40" ry="30" fill="#fef9c3" />
+    <circle cx="225" cy="132" r="3.5" fill="#0f172a" /><circle cx="250" cy="138" r="3.5" fill="#0f172a" /><circle cx="235" cy="150" r="3" fill="#0f172a" />
+    <line x1="228" y1="140" x2="234" y2="142" stroke="#78350f" stroke-width="2" />
+  
+
+  <!-- Title Badge Banner -->
+  <rect x="0" y="218" width="400" height="42" fill="rgba(15, 23, 42, 0.85)" />
+  <text x="200" y="236" font-family="-apple-system, sans-serif" font-size="14" font-weight="800" fill="#ffffff" text-anchor="middle">Kanchipuram Idli</text>
+  <text x="200" y="251" font-family="-apple-system, sans-serif" font-size="11" font-weight="600" fill="#fde047" text-anchor="middle">Temple-style idli with black pepper, cumin & ginger</text>
+</svg>

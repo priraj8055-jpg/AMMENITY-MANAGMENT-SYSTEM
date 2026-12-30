@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" width="100%" height="100%">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fef3c7" />
+      <stop offset="100%" stop-color="#fde68a" />
+    </linearGradient>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="4" stdDeviation="4" flood-opacity="0.15" />
+    </filter>
+  </defs>
+  <rect width="100%" height="100%" fill="url(#bg)" />
+  <!-- Banana Leaf / Plate Base -->
+  <ellipse cx="200" cy="135" rx="155" ry="95" fill="#15803d" opacity="0.9" />
+  <ellipse cx="200" cy="135" rx="145" ry="85" fill="#16a34a" />
+  <line x1="55" y1="135" x2="345" y2="135" stroke="#14532d" stroke-width="2" opacity="0.4" />
+  <path d="M100 85 L140 135 M180 65 L210 135 M260 70 L275 135 M120 185 L150 135 M200 205 L220 135 M280 195 L290 135" stroke="#14532d" stroke-width="1.5" opacity="0.3" />
+  
+  <!-- Dish Content -->
+  
+    <!-- Yellow Rice Mound -->
+    <ellipse cx="200" cy="135" rx="110" ry="60" fill="#ca8a04" filter="url(#shadow)" />
+    <ellipse cx="200" cy="132" rx="105" ry="55" fill="#facc15" />
+    <!-- Crunchy Roasted Peanuts (Brown ovals) -->
+    <ellipse cx="150" cy="120" rx="7" ry="5" fill="#78350f" />
+    <ellipse cx="185" cy="115" rx="7" ry="5" fill="#78350f" />
+    <ellipse cx="225" cy="120" rx="7" ry="5" fill="#78350f" />
+    <ellipse cx="165" cy="140" rx="7" ry="5" fill="#78350f" />
+    <ellipse cx="205" cy="142" rx="7" ry="5" fill="#78350f" />
+    <ellipse cx="245" cy="138" rx="7" ry="5" fill="#78350f" />
+    <!-- Curry leaves & mustard seeds -->
+    <path d="M140 135 Q148 130 145 140" stroke="#15803d" stroke-width="3" fill="none" />
+    <path d="M190 130 Q200 125 195 135" stroke="#15803d" stroke-width="3" fill="none" />
+    <circle cx="170" cy="128" r="1.5" fill="#0f172a" /><circle cx="215" cy="132" r="1.5" fill="#0f172a" />
+  
+
+  <!-- Title Badge Banner -->
+  <rect x="0" y="218" width="400" height="42" fill="rgba(15, 23, 42, 0.85)" />
+  <text x="200" y="236" font-family="-apple-system, sans-serif" font-size="14" font-weight="800" fill="#ffffff" text-anchor="middle">Lemon Rice</text>
+  <text x="200" y="251" font-family="-apple-system, sans-serif" font-size="11" font-weight="600" fill="#fde047" text-anchor="middle">Bright yellow rice with roasted peanuts & curry leaves</text>
+</svg>

@@ -543,12 +543,12 @@
 
     if (viewName === 'staff') {
       if (els.tabStaff) els.tabStaff.classList.add('active');
-      if (els.staffView) els.staffView.style.display = 'block';
       window.location.hash = '#counter';
       if (window.staffApp && window.staffApp.onViewActive) {
         window.staffApp.onViewActive();
       }
     } else {
+      document.getElementById('staffLoginModal')?.classList.remove('open');
       // Default to menu
       if (els.tabMenu) els.tabMenu.classList.add('active');
       if (els.menuView) els.menuView.style.display = 'block';
@@ -1513,18 +1513,23 @@
       }
     });
 
-    window.sseService.on('order:status', (data) => {
-      if (data && data.order) {
-        updateOrderInHistory(data.order);
-      }
-      if (state.currentOrder && (state.currentOrder.id === data.orderId || state.currentOrder.order_number === data.orderNumber)) {
-        state.currentOrder = data.order;
-        localStorage.setItem('fc_last_order', JSON.stringify(data.order));
-        if (data.status === 'COMPLETED') {
+    window.sseService.on('order:status', async () => {
+      const number = state.currentOrder?.order_number;
+      if (!number) return;
+      try {
+        const response = await fetch('/api/orders/' + encodeURIComponent(number));
+        if (!response.ok) return;
+        const { data } = await response.json();
+        if (!data || state.currentOrder?.order_number !== number) return;
+        const previousStatus = state.currentOrder.status;
+        state.currentOrder = data;
+        updateOrderInHistory(data);
+        localStorage.setItem('fc_last_order', JSON.stringify(data));
+        if (data.status === 'COMPLETED' && previousStatus !== 'COMPLETED') {
           if (window.soundFx) window.soundFx.playChime();
-          showToast('🔔 Your order is COMPLETED! Please collect at Counter #1.', 'success', 8000);
+          showToast('Your order is completed. Please collect at Counter #1.', 'success', 8000);
         }
-      }
+      } catch (_) {}
     });
   }
 

@@ -36,7 +36,7 @@ if (fs.existsSync(envPath)) {
 const PORT = parseInt(process.env.PORT, 10) || 3000;
 const USERS_DIR = path.join(__dirname, 'users');
 const ADMIN_DIR = path.join(__dirname, 'admin');
-const PUBLIC_DIR = fs.existsSync(USERS_DIR) ? USERS_DIR : path.join(__dirname, 'public');
+const PUBLIC_DIR = path.join(__dirname, 'public');
 
 // MIME types for static assets
 const MIME_TYPES = {
@@ -54,13 +54,30 @@ const MIME_TYPES = {
   '.woff2': 'font/woff2'
 };
 
+// Kitchen hours are measured in India time on every hosting platform.
+function getKitchenStatus(dateObj = new Date()) {
+  const parts = Object.fromEntries(new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
+  }).formatToParts(dateObj).map(part => [part.type, part.value]));
+  const timeInMinutes = Number(parts.hour) * 60 + Number(parts.minute);
+  const isOpen = timeInMinutes >= 8 * 60 && timeInMinutes < 21 * 60;
+  return {
+    isOpen,
+    status: isOpen ? 'Active' : 'Closed',
+    hoursText: '8:00 AM – 9:00 PM (Daily)',
+    message: isOpen ? 'Kitchen Active • Accepting Orders' : 'Kitchen Closed • Operating Hours: 8:00 AM – 9:00 PM'
+  };
+}
+
 function createServer(dbInstance = null) {
   const db = dbInstance || new FoodCenterDB();
   const sseClients = new Set();
 
   // Broadcast event to all active SSE subscribers
   function broadcast(eventType, data) {
-    const message = `event: ${eventType}\ndata: ${JSON.stringify(data)}\n\n`;
+    // Public events only signal changes. Staff fetch details through authenticated APIs.
+    const payload = eventType.startsWith('order:') ? { changed: true } : data;
+    const message = `event: ${eventType}\ndata: ${JSON.stringify(payload)}\n\n`;
     for (const client of sseClients) {
       try {
         client.write(message);
@@ -80,24 +97,6 @@ function createServer(dbInstance = null) {
       }
     }
   }, 15000);
-
-  // Helper to check Kitchen Working Hours (8:00 AM to 9:00 PM local time)
-function getKitchenStatus(dateObj = new Date()) {
-  const hours = dateObj.getHours();
-  const minutes = dateObj.getMinutes();
-  const timeInMinutes = hours * 60 + minutes;
-
-  const openingMinutes = 8 * 60;        // 8:00 AM
-  const closingMinutes = 21 * 60;       // 9:00 PM (21:00)
-
-  const isOpen = timeInMinutes >= openingMinutes && timeInMinutes < closingMinutes;
-  return {
-    isOpen,
-    status: isOpen ? 'Active' : 'Closed',
-    hoursText: '8:00 AM – 9:00 PM (Daily)',
-    message: isOpen ? 'Kitchen Active • Accepting Orders' : 'Kitchen Closed • Operating Hours: 8:00 AM – 9:00 PM'
-  };
-}
 
 // SMS notification dispatcher
 async function sendOrderSmsNotification(order) {
@@ -171,6 +170,11 @@ async function sendOrderSmsNotification(order) {
 
   // Static file handler (serves users/ at root and admin/ at /admin)
   function serveStatic(req, res, pathname) {
+    if (pathname === '/admin' || pathname === '/admin/') {
+      res.writeHead(302, { Location: '/#counter', 'Cache-Control': 'no-store' });
+      res.end();
+      return;
+    }
     let baseDir = PUBLIC_DIR;
     let relPath = pathname;
 
@@ -463,6 +467,7 @@ async function sendOrderSmsNotification(order) {
       const orderEditMatch = pathname.match(/^\/api\/orders\/([A-Za-z0-9\-]+)\/edit$/);
       if (orderEditMatch && method === 'PATCH') {
         const identifier = orderEditMatch[1];
+        if (/^\d+$/.test(identifier)) return sendJson(res, 404, { error: 'Order not found' });
         const body = await parseJsonBody(req);
         try {
           const editResult = db.editCustomerOrder(identifier, body);
@@ -561,9 +566,6 @@ async function sendOrderSmsNotification(order) {
         const identifier = orderLookupMatch[1];
         // Check order number first (supports 5-digit number, alphanumeric, ORD-xxx)
         let order = db.getOrderByNumber(identifier);
-        if (!order && /^\d+$/.test(identifier)) {
-          order = db.getOrderById(parseInt(identifier, 10));
-        }
 
         if (!order) {
           return sendJson(res, 404, { error: 'Order not found' });
@@ -950,4 +952,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { createServer };
+module.exports = { createServer, getKitchenStatus };

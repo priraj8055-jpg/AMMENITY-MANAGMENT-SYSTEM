@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" width="100%" height="100%">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fef3c7" />
+      <stop offset="100%" stop-color="#fde68a" />
+    </linearGradient>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="4" stdDeviation="4" flood-opacity="0.15" />
+    </filter>
+  </defs>
+  <rect width="100%" height="100%" fill="url(#bg)" />
+  <!-- Banana Leaf / Plate Base -->
+  <ellipse cx="200" cy="135" rx="155" ry="95" fill="#15803d" opacity="0.9" />
+  <ellipse cx="200" cy="135" rx="145" ry="85" fill="#16a34a" />
+  <line x1="55" y1="135" x2="345" y2="135" stroke="#14532d" stroke-width="2" opacity="0.4" />
+  <path d="M100 85 L140 135 M180 65 L210 135 M260 70 L275 135 M120 185 L150 135 M200 205 L220 135 M280 195 L290 135" stroke="#14532d" stroke-width="1.5" opacity="0.3" />
+  
+  <!-- Dish Content -->
+  
+    <!-- Sambar Bowl -->
+    <ellipse cx="200" cy="135" rx="120" ry="68" fill="#c2410c" filter="url(#shadow)" />
+    <ellipse cx="200" cy="132" rx="114" ry="63" fill="#ea580c" />
+    <!-- Vadas submerged in Sambar -->
+    <path d="M160 135 m -34, 0 a 34,24 0 1,0 68,0 a 34,24 0 1,0 -68,0 M160 135 m -11, 0 a 11,8 0 1,1 22,0 a 11,8 0 1,1 -22,0" fill="#b45309" filter="url(#shadow)" />
+    <path d="M240 135 m -34, 0 a 34,24 0 1,0 68,0 a 34,24 0 1,0 -68,0 M240 135 m -11, 0 a 11,8 0 1,1 22,0 a 11,8 0 1,1 -22,0" fill="#b45309" filter="url(#shadow)" />
+    <!-- Sambar surface soup & coriander garnish -->
+    <ellipse cx="160" cy="137" rx="30" ry="12" fill="#ea580c" opacity="0.6" />
+    <circle cx="180" cy="118" r="4" fill="#15803d" /><circle cx="215" cy="125" r="4" fill="#15803d" />
+    <rect x="195" y="140" width="8" height="6" rx="2" fill="#fde047" />
+  
+
+  <!-- Title Badge Banner -->
+  <rect x="0" y="218" width="400" height="42" fill="rgba(15, 23, 42, 0.85)" />
+  <text x="200" y="236" font-family="-apple-system, sans-serif" font-size="14" font-weight="800" fill="#ffffff" text-anchor="middle">Sambar Vada</text>
+  <text x="200" y="251" font-family="-apple-system, sans-serif" font-size="11" font-weight="600" fill="#fde047" text-anchor="middle">Crispy medu vadas submerged in hot shallot sambar</text>
+</svg>

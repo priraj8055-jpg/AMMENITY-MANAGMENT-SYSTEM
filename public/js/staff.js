@@ -201,7 +201,7 @@
       const isValid = await verifyCurrentSession();
       if (isValid) {
         renderStaffHeader();
-      } else {
+      } else if (window.location.hash === '#counter') {
         showLoginModal();
       }
     }
@@ -312,6 +312,8 @@
         localStorage.setItem('fc_staff_user', JSON.stringify(json.user));
 
         hideLoginModal();
+        if (window.location.hash === '#counter') document.getElementById('staffView').style.display = 'block';
+        if (staffEls.staffPasswordInput) staffEls.staffPasswordInput.value = '';
         renderStaffHeader();
         if (window.soundFx) window.soundFx.init();
         requestBrowserNotificationPermission();
@@ -334,6 +336,13 @@
   }
 
   function logout(userInitiated = true) {
+    document.getElementById('staffView').style.display = 'none';
+    staffState.orders = [];
+    staffState.pnlData = null;
+    staffState.logs = [];
+    staffState.knownOrderIds.clear();
+    staffState.hasLoadedOrdersOnce = false;
+    if (staffEls.staffOrdersGrid) staffEls.staffOrdersGrid.replaceChildren();
     stopOrderPolling();
     staffState.token = null;
     staffState.user = null;
@@ -351,7 +360,7 @@
         window.customerApp.switchView('menu');
       }
     }
-    showLoginModal();
+    if (!userInitiated && window.location.hash === '#counter') showLoginModal();
   }
 
   // Switch Sub-tabs in Staff Terminal
@@ -1457,10 +1466,7 @@
     if (!window.sseService) return;
 
     window.sseService.on('order:new', (data) => {
-      if (data && data.order && !staffState.knownOrderIds.has(data.order.id)) {
-        staffState.knownOrderIds.add(data.order.id);
-        notifyNewOrder(data.order);
-      }
+      if (!staffState.token) return;
       fetchOrders();
       fetchInventory();
       if (staffState.activeSubTab === 'profitLoss') fetchProfitReports();
@@ -1499,15 +1505,20 @@
     openAllStock,
     focusStockItem,
     logout,
-    onViewActive: () => {
-      if (!staffState.token) {
+    onViewActive: async () => {
+      const view = document.getElementById('staffView');
+      const valid = staffState.token && await verifyCurrentSession();
+      if (window.location.hash !== '#counter') return;
+      if (!valid) {
+        view.style.display = 'none';
         showLoginModal();
-      } else {
-        renderStaffHeader();
-        requestBrowserNotificationPermission();
-        loadStaffData();
-        startOrderPolling();
+        return;
       }
+      view.style.display = 'block';
+      renderStaffHeader();
+      requestBrowserNotificationPermission();
+      loadStaffData();
+      startOrderPolling();
     }
   };
 

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Amenity Menu | Kinathukadavu, Coimbatore</title>
   <link rel="stylesheet" href="/css/style.css">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🥘</text></svg>">
@@ -13,30 +13,30 @@
   <header class="navbar">
     <div class="nav-container">
       <div class="brand" onclick="window.customerApp.switchView('menu')">
-        <div class="brand-icon">🥘</div>
+        <div class="brand-icon" aria-hidden="true">🥘</div>
         <div class="brand-info">
           <h1>Amenity Menu</h1>
           <span>Kinathukadavu, Coimbatore</span>
         </div>
       </div>
 
-      <nav class="nav-actions">
+      <nav class="nav-actions" aria-label="Main navigation">
         <button class="nav-tab-btn active" id="tabMenu">
-          <span>🍽️</span> Browse Menu
+          <span aria-hidden="true">🍽️</span> Menu
         </button>
         <button class="nav-tab-btn" id="btnOrderHistory" title="View your past orders on this device">
-          <span>📜</span> Order History
+          <span aria-hidden="true">📜</span> Orders
           <span class="order-history-badge" id="orderHistoryBadge" style="display: none;">0</span>
         </button>
-        <a class="nav-tab-btn" href="/admin.html" style="text-decoration:none"><span>📋</span> Live Orders</a>
         <button class="nav-tab-btn" id="tabStaff" style="border: 1px solid var(--border);">
-          <span>👨‍🍳</span> Counter Staff
+          <span aria-hidden="true">👨‍🍳</span> Counter Staff / Admin
         </button>
+        <button type="button" class="nav-tab-btn" id="customerAccountButton" aria-haspopup="dialog" disabled>Log in</button>
         <button class="nav-tab-btn" id="btnHeaderSignOut" style="display: none; background: #fee2e2; color: #dc2626; border-color: #fca5a5;">
           <span>🚪</span> Sign Out
         </button>
         <button class="cart-btn" id="cartBtn" aria-label="View shopping cart">
-          <span>🛒 Cart</span>
+          <span aria-hidden="true">🛒</span> Cart
           <span class="cart-count-badge" id="cartCountBadge" style="display: none;">0</span>
         </button>
       </nav>
@@ -52,10 +52,13 @@
       <div class="hero-content">
         <div class="hero-header">
           <div>
-            <h2 class="hero-title" id="heroTitle">Amenity Center</h2>
+            <h2 class="hero-title">
+              <span id="heroTitle">Amenity Center</span>
+              <span class="hero-title-short">Amenity Center</span>
+            </h2>
             <p class="hero-tagline" id="heroTagline">Sri Eshwar College, Coimbatore • Authentic Fresh Tiffin & Refreshments</p>
           </div>
-          <div style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
+          <div class="hero-actions">
             <div class="live-clock-badge" id="browseClockBadge" title="Current live time">
               <span class="live-clock-dot"></span>
               <span>🕒</span>
@@ -65,7 +68,7 @@
               📜 Order History
             </button>
             <button class="nav-tab-btn" id="btnShowQrCode" style="background: white; border: 1px solid var(--border); box-shadow: var(--shadow-sm);">
-              📱 Scan & Order QR
+              Scan &amp; Order QR
             </button>
             <span class="status-badge-open" id="kitchenStatusBadge">Kitchen Active • 8:00 AM – 9:00 PM</span>
           </div>
@@ -80,15 +83,15 @@
             <div class="info-card-value live-clock-val" id="browseClockTime">--:--:--</div>
           </div>
           <div class="info-card">
-            <div class="info-card-label">🕒 Operating Hours</div>
+            <div class="info-card-label">Operating Hours</div>
             <div class="info-card-value" id="infoOpeningHours">8:00 AM – 9:00 PM (Daily)</div>
           </div>
           <div class="info-card">
-            <div class="info-card-label">📞 Mobile Number</div>
+            <div class="info-card-label">Contact</div>
             <div class="info-card-value" id="infoPhone">+91 9003884444</div>
           </div>
-          <div class="info-card">
-            <div class="info-card-label">📍 Location</div>
+          <div class="info-card info-card-location">
+            <div class="info-card-label">Location</div>
             <div class="info-card-value" id="infoAddress">Sri Eshwar College, Coimbatore</div>
           </div>
           <div class="info-card">
@@ -105,23 +108,23 @@
         <!-- 4 Meal-Time Sections: Breakfast, Afternoon, Snacks, Dinner -->
         <div style="margin-bottom: 0.75rem;">
           <h3 style="font-size: 1.05rem; font-weight: 800; color: var(--text-main); margin-bottom: 0.5rem;">
-            Select Meal-Time Section:
+            Browse by meal
           </h3>
           <div class="meal-slot-nav" id="mealSlotNav">
             <button class="meal-slot-btn active" data-slot="all">
-              <span>🍽️</span> All Dishes
+              All Dishes
             </button>
             <button class="meal-slot-btn" data-slot="breakfast">
-              <span>🌅</span> Breakfast
+              Breakfast
             </button>
             <button class="meal-slot-btn" data-slot="afternoon">
-              <span>☀️</span> Afternoon
+              Afternoon
             </button>
             <button class="meal-slot-btn" data-slot="snacks">
-              <span>☕</span> Snacks
+              Snacks
             </button>
             <button class="meal-slot-btn" data-slot="dinner">
-              <span>🌙</span> Dinner
+              Dinner
             </button>
           </div>
         </div>
@@ -129,14 +132,14 @@
         <!-- Search & Dietary Filters -->
         <div class="search-filter-row">
           <div class="search-input-wrapper">
-            <span class="search-icon">🔍</span>
-            <input type="text" id="searchInput" class="search-input" placeholder="Search dishes (e.g. Plain Idli, Filter Coffee, Chicken Biriyani)...">
+            <span class="search-icon dish-search-icon" aria-hidden="true"></span>
+            <input type="search" id="searchInput" class="search-input" aria-label="Search dishes" placeholder="Search dishes">
           </div>
 
           <div class="dietary-pills" id="dietaryPills">
             <button class="dietary-pill active" data-diet="all">All Items</button>
-            <button class="dietary-pill" data-diet="veg">🌱 Vegetarian</button>
-            <button class="dietary-pill" data-diet="nonveg">🍗 Non-Veg</button>
+            <button class="dietary-pill" data-diet="veg">Vegetarian</button>
+            <button class="dietary-pill" data-diet="nonveg">Non-Veg</button>
           </div>
         </div>
       </div>
@@ -609,12 +612,12 @@
         <form class="checkout-form" id="checkoutForm">
           <div class="form-group">
             <label class="form-label" for="custName">Your Name <span>*</span></label>
-            <input type="text" id="custName" class="form-input" placeholder="e.g. Anand Kumar" required>
+            <input type="text" id="custName" class="form-input" autocomplete="name" placeholder="e.g. Anand Kumar" required>
           </div>
 
           <div class="form-group">
             <label class="form-label" for="custPhone">Phone Number (10 digits) <span>*</span></label>
-            <input type="tel" id="custPhone" class="form-input" placeholder="e.g. 9876543210" pattern="[0-9]{10}" maxlength="10" required>
+            <input type="tel" id="custPhone" class="form-input" autocomplete="tel-national" placeholder="e.g. 9876543210" pattern="[0-9]{10}" maxlength="10" required>
             <div id="phoneErrorMsg" style="display: none; color: #dc2626; font-size: 0.78rem; margin-top: 0.25rem;">
               ⚠️ Customer phone number must be exactly 10 digits.
             </div>
@@ -948,6 +951,39 @@
     </div>
   </div>
 
+  <dialog class="account-dialog" id="customerAccountDialog" aria-labelledby="accountTitle">
+    <div class="modal-header">
+      <h2 id="accountTitle" tabindex="-1">Customer login</h2>
+      <form method="dialog">
+        <button class="close-btn" aria-label="Close account">✕</button>
+      </form>
+    </div>
+    <div class="modal-body account-content">
+      <p id="accountDescription">You can browse and order as a guest.</p>
+      <form id="accountForm" class="account-form">
+        <div class="form-group" id="accountNameGroup" hidden>
+          <label class="form-label" for="accountName">Name</label>
+          <input id="accountName" class="form-input" autocomplete="name" maxlength="100">
+        </div>
+        <div class="form-group" id="accountEmailGroup">
+          <label class="form-label" for="accountEmail">Email</label>
+          <input type="email" id="accountEmail" class="form-input" autocomplete="username" required>
+        </div>
+        <div class="form-group" id="accountPasswordGroup">
+          <label class="form-label" for="accountPassword">Password</label>
+          <input type="password" id="accountPassword" class="form-input" autocomplete="current-password" required>
+        </div>
+        <button type="submit" class="place-order-btn" id="accountSubmit">Log in</button>
+      </form>
+      <p class="account-status" id="accountStatus" role="status"></p>
+      <div class="account-links">
+        <button type="button" class="nav-tab-btn" id="accountAlternate">Create an account</button>
+        <button type="button" class="nav-tab-btn" id="accountForgot">Forgot password?</button>
+        <button type="button" class="nav-tab-btn" id="accountSignOut" hidden>Log out</button>
+      </div>
+    </div>
+  </dialog>
+
   <!-- Toast Container -->
   <div class="toast-container" id="toastContainer"></div>
 
@@ -956,5 +992,14 @@
   <script src="/js/sse.js"></script>
   <script src="/js/app.js"></script>
   <script src="/js/staff.js"></script>
+  <script type="importmap">
+    {
+      "imports": { "@netlify/identity": "/vendor/identity/identity.js" },
+      "scopes": {
+        "/vendor/identity/": { "gotrue-js": "/vendor/identity/transport.js" }
+      }
+    }
+  </script>
+  <script type="module" src="/js/customer-account.js"></script>
 </body>
 </html>

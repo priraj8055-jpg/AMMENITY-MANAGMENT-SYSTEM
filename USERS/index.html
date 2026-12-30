@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Amenity Menu | Kinathukadavu, Coimbatore</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🥘</text></svg>">
+</head>
+<body>
+
+  <!-- Top Navigation Bar -->
+  <header class="navbar">
+    <div class="nav-container">
+      <div class="brand" onclick="window.customerApp.switchView('menu')">
+        <div class="brand-icon">🥘</div>
+        <div class="brand-info">
+          <h1>Amenity Menu</h1>
+          <span>Kinathukadavu, Coimbatore</span>
+        </div>
+      </div>
+
+      <nav class="nav-actions">
+        <button class="nav-tab-btn active" id="tabMenu">
+          <span>🍽️</span> Browse Menu
+        </button>
+        <button class="nav-tab-btn" id="btnOrderHistory" title="View your past orders on this device">
+          <span>📜</span> Order History
+          <span class="order-history-badge" id="orderHistoryBadge" style="display: none;">0</span>
+        </button>
+                        <button class="cart-btn" id="cartBtn" aria-label="View shopping cart">
+          <span>🛒 Cart</span>
+          <span class="cart-count-badge" id="cartCountBadge" style="display: none;">0</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ======================================================== -->
+  <!-- VIEW 1: CUSTOMER MENU & ORDERING                         -->
+  <!-- ======================================================== -->
+  <main id="menuView">
+    <!-- Hero Banner with Food Center Info -->
+    <section class="hero-banner">
+      <div class="hero-content">
+        <div class="hero-header">
+          <div>
+            <h2 class="hero-title" id="heroTitle">Amenity Center</h2>
+            <p class="hero-tagline" id="heroTagline">Sri Eshwar College, Coimbatore • Authentic Fresh Tiffin & Refreshments</p>
+          </div>
+          <div style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
+            <div class="live-clock-badge" id="browseClockBadge" title="Current live time">
+              <span class="live-clock-dot"></span>
+              <span>🕒</span>
+              <span id="browseLiveClock">--:--:--</span>
+            </div>
+            <button class="nav-tab-btn" id="btnHeroOrderHistory" style="background: white; border: 1px solid var(--border); box-shadow: var(--shadow-sm);" title="Open your saved orders">
+              📜 Order History
+            </button>
+            <button class="nav-tab-btn" id="btnShowQrCode" style="background: white; border: 1px solid var(--border); box-shadow: var(--shadow-sm);">
+              📱 Scan & Order QR
+            </button>
+            <span class="status-badge-open" id="kitchenStatusBadge">Kitchen Active • 8:00 AM – 9:00 PM</span>
+          </div>
+        </div>
+
+        <div class="info-cards-grid">
+          <div class="info-card live-clock-card" id="browseClockBox" title="Current local time updated live">
+            <div class="info-card-label">
+              <span>🕒 Current Time</span>
+              <span class="live-clock-dot" title="Live Clock Active"></span>
+            </div>
+            <div class="info-card-value live-clock-val" id="browseClockTime">--:--:--</div>
+          </div>
+          <div class="info-card">
+            <div class="info-card-label">🕒 Operating Hours</div>
+            <div class="info-card-value" id="infoOpeningHours">8:00 AM – 9:00 PM (Daily)</div>
+          </div>
+          <div class="info-card">
+            <div class="info-card-label">📞 Mobile Number</div>
+            <div class="info-card-value" id="infoPhone">+91 9003884444</div>
+          </div>
+          <div class="info-card">
+            <div class="info-card-label">📍 Location</div>
+            <div class="info-card-value" id="infoAddress">Sri Eshwar College, Coimbatore</div>
+          </div>
+          <div class="info-card">
+            <div class="info-card-label">🍲 Kitchen Status</div>
+            <div class="info-card-value" id="infoKitchenStatus">Kitchen Active</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Menu Area -->
+    <div class="main-container">
+      <div class="filter-section">
+        <!-- 4 Meal-Time Sections: Breakfast, Afternoon, Snacks, Dinner -->
+        <div style="margin-bottom: 0.75rem;">
+          <h3 style="font-size: 1.05rem; font-weight: 800; color: var(--text-main); margin-bottom: 0.5rem;">
+            Select Meal-Time Section:
+          </h3>
+          <div class="meal-slot-nav" id="mealSlotNav">
+            <button class="meal-slot-btn active" data-slot="all">
+              <span>🍽️</span> All Dishes
+            </button>
+            <button class="meal-slot-btn" data-slot="breakfast">
+              <span>🌅</span> Breakfast
+            </button>
+            <button class="meal-slot-btn" data-slot="afternoon">
+              <span>☀️</span> Afternoon
+            </button>
+            <button class="meal-slot-btn" data-slot="snacks">
+              <span>☕</span> Snacks
+            </button>
+            <button class="meal-slot-btn" data-slot="dinner">
+              <span>🌙</span> Dinner
+            </button>
+          </div>
+        </div>
+
+        <!-- Search & Dietary Filters -->
+        <div class="search-filter-row">
+          <div class="search-input-wrapper">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="searchInput" class="search-input" placeholder="Search dishes (e.g. Plain Idli, Filter Coffee, Chicken Biriyani)...">
+          </div>
+
+          <div class="dietary-pills" id="dietaryPills">
+            <button class="dietary-pill active" data-diet="all">All Items</button>
+            <button class="dietary-pill" data-diet="veg">🌱 Vegetarian</button>
+            <button class="dietary-pill" data-diet="nonveg">🍗 Non-Veg</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Menu Grid -->
+      <div class="menu-grid" id="menuGrid">
+        <div style="grid-column: 1 / -1; text-align: center; padding: 3rem 1rem; color: #64748b;">
+          Loading South Indian tiffin & delicious meals...
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ======================================================== -->
+  <!-- MODAL: ORDER RECEIPT & LIVE TRACKING MODAL               -->
+  <!-- ======================================================== -->
+  <div class="modal-backdrop" id="receiptModal">
+    <div class="modal-card" style="max-width: 620px; max-height: 90vh; display: flex; flex-direction: column;">
+      <div class="modal-header">
+        <h3 style="font-weight: 800; font-size: 1.15rem; display: flex; align-items: center; gap: 0.5rem;">
+          <span>🧾</span> Order Receipt & Live Status
+        </h3>
+        <button class="close-btn" id="closeReceiptModalBtn" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body" id="receiptModalBody" style="overflow-y: auto; flex: 1; padding: 1.25rem;">
+        <!-- Populated dynamically with full receipt -->
+      </div>
+      <div class="modal-footer" style="justify-content: space-between;">
+        <button type="button" class="nav-tab-btn" onclick="window.print()" style="border: 1px solid var(--border);">
+          🖨️ Print Receipt
+        </button>
+        <button type="button" class="place-order-btn" id="btnCloseReceiptBtn" style="width: auto; padding: 0.5rem 1.25rem;">
+          Done
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- MODAL: COMMON FOOD ORDERING QR CODE                      -->
+  <!-- ======================================================== -->
+  <div class="modal-backdrop" id="qrModal">
+    <div class="modal-card" style="max-width: 480px;">
+      <div class="modal-header">
+        <h3 style="font-weight: 800; font-size: 1.15rem; display: flex; align-items: center; gap: 0.5rem;">
+          <span>📱</span> Common Food Ordering QR Code
+        </h3>
+        <button class="close-btn" id="closeQrModalBtn" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body qr-modal-container">
+        <p style="font-size: 0.88rem; color: var(--text-muted);">
+          Scan with any mobile phone camera or UPI app. Students, parents, and visitors can immediately browse the live menu and place orders.
+        </p>
+
+        <div class="qr-image-display" id="qrImageWrapper">
+          <img id="commonQrImg" src="/api/qr?format=png" alt="Scan to Order Food Online">
+        </div>
+
+        <div class="qr-link-copy-box">
+          <input type="text" id="commonOrderLinkInput" readonly value="http://localhost:3000/#order">
+          <button type="button" class="nav-tab-btn" id="btnCopyOrderLink" style="padding: 0.35rem 0.75rem; font-size: 0.8rem;">
+            Copy Link
+          </button>
+        </div>
+
+        <a href="/api/qr?format=download" class="place-order-btn" style="text-decoration: none; display: flex; justify-content: center; align-items: center; gap: 0.5rem;" download="south-indian-menu-qr.png">
+          <span>📥 Download High-Res QR Code</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- MODAL: ORDER HISTORY (SAVED ORDERS & LIVE STATUS)        -->
+  <!-- ======================================================== -->
+  <div class="modal-backdrop" id="orderHistoryModal">
+    <div class="modal-card" style="max-width: 620px; max-height: 85vh; display: flex; flex-direction: column;">
+      <div class="modal-header">
+        <h3 style="font-weight: 800; font-size: 1.15rem; display: flex; align-items: center; gap: 0.5rem;">
+          <span>📜</span> Your Order History
+        </h3>
+        <div style="display: flex; gap: 0.5rem; align-items: center;">
+          <button type="button" class="nav-tab-btn" id="btnRefreshHistory" title="Refresh order status" style="padding: 0.35rem 0.65rem; font-size: 0.8rem; border: 1px solid var(--border); background: white;">
+            🔄 Refresh
+          </button>
+          <button class="close-btn" id="closeOrderHistoryModalBtn" aria-label="Close">✕</button>
+        </div>
+      </div>
+      <div class="modal-body" style="overflow-y: auto; flex: 1; padding: 1.25rem;">
+        <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1rem;">
+          Saved on this device. Click on any order below to track its live preparation progress or view the detailed bill.
+        </p>
+        <div id="orderHistoryList" style="display: flex; flex-direction: column; gap: 0.85rem;">
+          <!-- Dynamically populated -->
+        </div>
+      </div>
+      <div class="modal-footer" style="justify-content: space-between; align-items: center;">
+        <span style="font-size: 0.8rem; color: var(--text-muted);" id="orderHistorySummaryText">0 orders saved</span>
+        <button type="button" class="nav-tab-btn" id="btnCloseHistoryFooter" style="border: 1px solid var(--border);">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- Scripts (Customer Only) -->
+  <script src="/js/api-config.js"></script>
+  <script src="/js/sound.js"></script>
+  <script src="/js/sse.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>
