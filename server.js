@@ -666,7 +666,7 @@ async function sendOrderSmsNotification(order) {
           const status = parsedUrl.searchParams.get('status');
           const search = parsedUrl.searchParams.get('search') || '';
           const orders = db.listOrders({ status, search });
-          return sendJson(res, 200, { data: orders });
+          return sendJson(res, 200, { data: orders }, { 'Cache-Control': 'no-store' });
         }
 
         // PATCH /api/staff/orders/:id/status - Update order status (with auto restock on cancel)
